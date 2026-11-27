@@ -17,7 +17,7 @@ Depends:
     R (>= 4.1)
 Imports:
     cli (>= 3.0.0),
-    curl (>= 6.4.0),
+    curl (>= 8.3.0),
     digest,
     glue,
     lifecycle,
@@ -52,7 +52,7 @@ Suggests:
 VignetteBuilder:
     knitr
 Remotes:
-    jeroen/curl#460
+    jeroen/curl
 Config/Needs/website: tidyverse/tidytemplate
 Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3
