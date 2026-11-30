@@ -170,3 +170,27 @@ test_that("canonical URI preserves trailing slash", {
   canonical_uri <- strsplit(signature$CanonicalRequest, "\n")[[1]][[2]]
   expect_equal(canonical_uri, "/v0/")
 })
+
+test_that("canonical query string sorts by code point and value", {
+  sig_dup <- function() {
+    aws_v4_signature(
+      method = "GET",
+      url = "https://example.amazonaws.com/?a=2&a=1&B=0",
+      headers = list("x-amz-date" = "20150830T123600Z"),
+      body_sha256 = openssl::sha256(""),
+      aws_access_key_id = "AKIAIOSFODNN7EXAMPLE",
+      aws_secret_access_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+    )
+  }
+
+  # Try in current locale
+  canonical_dup <- strsplit(sig_dup()$CanonicalRequest, "\n")[[1]][[3]]
+  expect_equal(canonical_dup, "B=0&a=1&a=2")
+
+  # Try in UTF8 locale, if possible
+  suppressWarnings(withr::local_collate("en_US.UTF-8"))
+  skip_if_not(identical(Sys.getlocale("LC_COLLATE"), "en_US.UTF-8"))
+
+  canonical_dup <- strsplit(sig_dup()$CanonicalRequest, "\n")[[1]][[3]]
+  expect_equal(canonical_dup, "B=0&a=1&a=2")
+})
