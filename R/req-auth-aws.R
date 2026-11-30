@@ -160,7 +160,7 @@ aws_v4_signature <- function(
       parsed_url$query,
       use.names = FALSE
     ))
-    ord <- order(query_names, query_values, method = "radix")
+    ord <- order_c_locale(query_names, query_values)
     CanonicalQueryString <- paste0(
       query_names[ord],
       "=",
@@ -171,7 +171,7 @@ aws_v4_signature <- function(
 
   headers$host <- parsed_url$hostname
   names(headers) <- tolower(names(headers))
-  headers <- headers[order(names(headers), method = "radix")]
+  headers <- headers[order_c_locale(names(headers))]
   headers[] <- trimws(headers)
   headers[] <- gsub(" {2,}", " ", headers)
   CanonicalHeaders <- paste0(names(headers), ":", headers, "\n", collapse = "")
@@ -247,6 +247,12 @@ aws_escape_path <- function(path) {
   }
 
   out
+}
+
+# Sort in C locale (by code point / byte order), ignoring system collation
+# settings (LC_COLLATE) as required by AWS SigV4.
+order_c_locale <- function(...) {
+  order(..., method = "radix")
 }
 
 hmac_sha256 <- function(key, value) {
