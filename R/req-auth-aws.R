@@ -156,15 +156,12 @@ aws_v4_signature <- function(
     CanonicalQueryString <- ""
   } else {
     query_names <- curl::curl_escape(names(parsed_url$query))
-    query_values <- curl::curl_escape(unlist(
-      parsed_url$query,
-      use.names = FALSE
-    ))
-    ord <- order_c_locale(query_names, query_values)
+    query_vals <- curl::curl_escape(unlist(parsed_url$query, use.names = FALSE))
+    ord <- order_c_locale(query_names, query_vals)
     CanonicalQueryString <- paste0(
       query_names[ord],
       "=",
-      query_values[ord],
+      query_vals[ord],
       collapse = "&"
     )
   }
