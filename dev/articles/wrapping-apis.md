@@ -283,7 +283,7 @@ steps to this process:
 
     key <- secret_make_key()
     key
-    #> [1] "CILu0I6LOMyJCi9ifHKXvw"
+    #> [1] "jK3witHzI2TEHlFb8hM4yA"
     ```
 
     (Note that
@@ -301,7 +301,7 @@ steps to this process:
 
     secret_scrambled <- secret_encrypt("secret I need to work with an API", key)
     secret_scrambled
-    #> [1] "X4neGy5_SINf3R2bi-9SBBJDMYilDI366v6Fo35OMpv3CPwH5HMXRM__D8FTh5PX-A"
+    #> [1] "XuTdoEsoq1S--SF7khPqabF9-cK4Cw2mBRkDJULbz5AcOMfW3ZBjgRjA6MruaUaxUA"
     ```
 
 3.  When needed, you descramble the secret using
@@ -340,7 +340,7 @@ usage.
 
 secret_scrambled <- secret_encrypt("secret I need to work with an API", "YOURPACKAGE_KEY")
 secret_scrambled
-#> [1] "ghKPy-qnJ3YG0kUEbbcvLwzwYZyf6iJHn0Cl8KbZSMx0F3r77ofXWcsbD94IaVnQrQ"
+#> [1] "UAsRfYzgHMw-C56CFX42UVZBuLFh3ZycDb3e_vukx5L0N0oyZMgVgWqn_qplTTtPVQ"
 secret_decrypt(secret_scrambled, "YOURPACKAGE_KEY")
 #> [1] "secret I need to work with an API"
 ```

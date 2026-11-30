@@ -217,7 +217,7 @@ your client specification.
 ``` r
 
 obfuscate("secret")
-#> obfuscated("-InBcGj4UFXHawVUX4npwYp8BfmXfg")
+#> obfuscated("bg0KFVUiaczHa1W-6gSU2en3DFxcTg")
 ```
 
 Here’s what a complete client specification for GitHub looks like, using
