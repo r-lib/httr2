@@ -20,6 +20,21 @@
       ! A `secret_value()` is no longer available.
       i Secret values are removed when a request is saved; re-create it.
 
+# req_get_headers() deprecates redacted and 'drop'
+
+    Code
+      . <- req_get_headers(req, redacted = "redact")
+    Condition
+      Warning:
+      The `redacted` argument of `req_get_headers()` is deprecated as of httr2 1.4.0.
+      i Please use the `secrets` argument instead.
+    Code
+      . <- req_get_headers(req, "drop")
+    Condition
+      Warning:
+      req_get_headers(secrets = "drop") was deprecated in httr2 1.4.0.
+      i Please use req_get_headers(secrets = "remove") instead.
+
 # is case insensitive
 
     Code

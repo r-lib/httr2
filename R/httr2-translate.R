@@ -71,7 +71,7 @@ curl_method <- function(req, has_body = FALSE) {
 curl_headers <- function(req, secrets = c("redact", "reveal")) {
   secrets <- arg_match(secrets)
 
-  headers <- req_get_headers(req, redacted = secrets)
+  headers <- req_get_headers(req, secrets = secrets)
   if (is_empty(headers)) {
     return(NULL)
   }

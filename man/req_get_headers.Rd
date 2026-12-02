@@ -4,17 +4,24 @@
 \alias{req_get_headers}
 \title{Get request headers}
 \usage{
-req_get_headers(req, redacted = c("drop", "redact", "reveal"))
+req_get_headers(
+  req,
+  secrets = c("remove", "redact", "reveal"),
+  redacted = deprecated()
+)
 }
 \arguments{
 \item{req}{A httr2 \link{request} object.}
 
-\item{redacted}{What to do with redacted headers?
+\item{secrets}{What to do with headers that are secrets?
 \itemize{
-\item \code{"drop"} (the default) drops them.
+\item \code{"remove"} (the default) removes them. The old name for this value,
+\code{"drop"}, is deprecated.
 \item \code{"redact"} replaces them with \verb{<REDACTED>}.
 \item \code{"reveal"} leaves them in place.
 }}
+
+\item{redacted}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{secrets} instead.}
 }
 \value{
 A named list.
@@ -32,7 +39,7 @@ req <- req_headers(req,
   d = "def"
 )
 
-str(req_get_headers(req, "drop"))
+str(req_get_headers(req, "remove"))
 str(req_get_headers(req, "redact"))
 str(req_get_headers(req, "reveal"))
 }

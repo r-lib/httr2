@@ -52,7 +52,7 @@ test_that("can control redaction", {
   req <- request("http://example.com")
   req <- req_headers(req, a = 1L, b = 2L, .redact = "a")
 
-  expect_equal(req_get_headers(req, "drop"), list(b = "2"))
+  expect_equal(req_get_headers(req, "remove"), list(b = "2"))
   expect_equal(req_get_headers(req, "redact"), list(a = "<REDACTED>", b = "2"))
   expect_equal(req_get_headers(req, "reveal"), list(a = "1", b = "2"))
 })
@@ -62,9 +62,17 @@ test_that("dropped secret headers are dropped, redacted, or error", {
   req <- req_headers(req, a = 1L, b = 2L, .redact = "a")
   req2 <- unserialize(serialize(req, NULL))
 
-  expect_equal(req_get_headers(req2, "drop"), list(b = "2"))
+  expect_equal(req_get_headers(req2, "remove"), list(b = "2"))
   expect_equal(req_get_headers(req2, "redact"), list(a = "<REDACTED>", b = "2"))
   expect_snapshot(error = TRUE, req_get_headers(req2, "reveal"))
+})
+
+test_that("req_get_headers() deprecates redacted and 'drop'", {
+  req <- request("http://example.com")
+  expect_snapshot({
+    . <- req_get_headers(req, redacted = "redact")
+    . <- req_get_headers(req, "drop")
+  })
 })
 
 # redaction ---------------------------------------------------------------
@@ -199,7 +207,7 @@ test_that("req_get_headers handles secrets", {
   req <- request("http://example.com") |>
     req_headers(a = "x", b = secret_envvar("SECRET_HEADER_TEST"))
 
-  expect_equal(req_get_headers(req, "drop"), list(a = "x"))
+  expect_equal(req_get_headers(req, "remove"), list(a = "x"))
   expect_equal(
     req_get_headers(req, "redact"),
     list(a = "x", b = "<REDACTED (env: SECRET_HEADER_TEST)>")
