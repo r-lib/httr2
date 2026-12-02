@@ -1,15 +1,3 @@
-# obfuscated strings are hidden
-
-    Code
-      x <- obfuscated("abcdef")
-      x
-    Output
-      obfuscated("abcdef")
-    Code
-      str(x)
-    Output
-      obfuscated("abcdef")
-
 # secret_value reveals in memory and redacts on display
 
     Code
@@ -83,17 +71,4 @@
     Condition
       Error in `secret_reveal()`:
       ! A secret must resolve to a single string, not a character vector.
-
-# can coerce to a key
-
-    Code
-      as_key("ENVVAR_THAT_DOESNT_EXIST")
-    Condition
-      Error:
-      ! Can't find env var `ENVVAR_THAT_DOESNT_EXIST`.
-    Code
-      as_key(1)
-    Condition
-      Error:
-      ! `key` must be a raw vector containing the key, a string giving the name of an env var, or a string wrapped in `I()` that contains the base64url encoded key.
 
