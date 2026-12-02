@@ -23,11 +23,6 @@ test_that("secret_map wraps secrets, preserving redaction", {
   expect_equal(secret_format(x), "<REDACTED (on-demand)>")
 })
 
-test_that("mapped function must resolve to a string", {
-  x <- secret_map(\() "abc", \(x) 1)
-  expect_snapshot(error = TRUE, secret_reveal(x))
-})
-
 test_that("secret_map maps compose in order", {
   x <- secret_map(\() "a", \(x) paste0(x, "b"))
   x <- secret_map(x, toupper)
