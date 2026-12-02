@@ -1,4 +1,4 @@
-#' Secrets resolved at request time
+#' Safely include secrets in a request
 #'
 #' @description
 #' These functions create *secrets*: recipes for obtaining a credential that
@@ -14,8 +14,9 @@
 #'   e.g. `\() keyring::key_get("example")`.
 #'
 #' * Use `secret_value()` if you already have a value. It's better to retrieve
-#'   values dynamically, when possible, but but `secret_value()` stores the value
-#'   in a weak reference, so it can't be written to disk.
+#'   values dynamically, but `secret_value()` is better than embedding the value
+#'   directly in the request because it's always redacted and because it's
+#'   stored in weak reference, it can never be written to disk.
 #'
 #' Secrets can be used in [req_headers()], [req_auth_basic()],
 #' [req_auth_bearer_token()], [req_auth_aws_v4()], [oauth_client()], and in
@@ -37,13 +38,6 @@
 #'   req_dry_run()
 secret_value <- function(x) {
   check_string(x)
-  new_secret_value(x)
-}
-
-# Like secret_value(), but without the input check, so that new_headers()
-# can wrap any already-flattened value. The value is held in a weak reference
-# so it is silently dropped when the secret is serialised.
-new_secret_value <- function(x) {
   env <- new_environment()
   env$ref <- new_weakref(env, x)
   structure(env, class = c("httr2_secret_value", "httr2_secret"))

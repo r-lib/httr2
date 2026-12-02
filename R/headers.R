@@ -45,7 +45,7 @@ new_headers <- function(x, redact = character(), error_call = caller_env()) {
   x[collapse] <- lapply(x[collapse], paste, collapse = ",")
 
   needs_redact <- !is_redacted(x) & (tolower(names(x)) %in% tolower(redact))
-  x[needs_redact] <- lapply(x[needs_redact], new_secret_value)
+  x[needs_redact] <- lapply(x[needs_redact], secret_value)
 
   structure(x, class = "httr2_headers")
 }
@@ -133,7 +133,7 @@ headers_flatten <- function(x, redact = TRUE) {
 headers_resolve <- function(req) {
   req$headers[] <- lapply(req$headers, function(x) {
     if (is_secret(x) && !is_secret_value(x)) {
-      new_secret_value(secret_reveal(x))
+      secret_value(secret_reveal(x))
     } else {
       x
     }
