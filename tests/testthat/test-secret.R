@@ -183,20 +183,20 @@ test_that("mapped secret_envvar survives serialization", {
   expect_equal(secret_reveal(readRDS(path)), "ABC")
 })
 
-test_that("unobfuscate applies handle at every level of nesting", {
+test_that("secrets_resolve applies handle at every level of nesting", {
   x <- list(
     a = list(b = list(obfuscated("JKWA-5KOJpjZcuwVYjILoayq4A"), "plain"))
   )
   expect_equal(
-    unobfuscate(x, "reveal"),
+    secrets_resolve(x, "reveal"),
     list(a = list(b = list("abc", "plain")))
   )
   expect_equal(
-    unobfuscate(x, "redact"),
-    list(a = list(b = list("<REDACTED>", "plain")))
+    secrets_resolve(x, "redact"),
+    list(a = list(b = list("<REDACTED (obfuscated)>", "plain")))
   )
   expect_equal(
-    unobfuscate(x, "remove"),
+    secrets_resolve(x, "remove"),
     list(a = list(b = list(NULL, "plain")))
   )
 })
