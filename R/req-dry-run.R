@@ -10,8 +10,14 @@
 #' * The HTTP version is always `HTTP/1.1` (since you can't determine what it
 #'   will actually be without connecting to the real server).
 #'
-#' @inheritParams req_verbose
+#' @inheritParams req_perform
 #' @param quiet If `TRUE` doesn't print anything.
+#' @param secrets What to do with [secrets][secret_value()] in headers and the
+#'   body?
+#'   * `"redact"` (the default) replaces them with `<REDACTED>`.
+#'   * `"reveal"` shows their values.
+#' @param redact_headers `r lifecycle::badge("deprecated")` Use `secrets`
+#'   instead.
 #' @param testing_headers If `TRUE`, removes headers that httr2 would otherwise
 #'   be automatically added, which are likely to change across test runs. This
 #'   currently includes:
@@ -37,26 +43,39 @@
 #' req <- request("http://example.com") |> req_auth_basic("user", "password")
 #' req |> req_dry_run()
 #'
-#' # if you need to see it, use redact_headers = FALSE
-#' req |> req_dry_run(redact_headers = FALSE)
+#' # if you need to see it, use secrets = "reveal"
+#' req |> req_dry_run(secrets = "reveal")
 req_dry_run <- function(
   req,
   quiet = FALSE,
-  redact_headers = TRUE,
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated(),
   testing_headers = is_testing(),
   pretty_json = getOption("httr2_pretty_json", TRUE)
 ) {
   check_request(req)
   check_bool(quiet)
-  check_bool(redact_headers)
   check_bool(testing_headers)
   check_installed("httpuv")
+  if (lifecycle::is_present(redact_headers)) {
+    lifecycle::deprecate_warn(
+      "1.4.0",
+      "req_dry_run(redact_headers)",
+      "req_dry_run(secrets)"
+    )
+    secrets <- if (redact_headers) "redact" else "reveal"
+  }
+  secrets <- arg_match(secrets)
 
   if (testing_headers) {
     if (!req_has_user_agent(req)) {
       req <- req_headers(req, `user-agent` = "")
     }
     req <- req_headers(req, `accept-encoding` = "")
+  }
+
+  if (secrets == "redact") {
+    req$body$data <- secrets_resolve(req$body$data, "redact")
   }
 
   req <- req_prepare(req)
@@ -76,7 +95,7 @@ req_dry_run <- function(
       headers$host <- NULL
       headers$`content-length` <- NULL
     }
-    show_headers(headers, redact = redact_headers)
+    show_headers(headers, redact = secrets == "redact")
     cli::cat_line()
     show_body(resp$body, headers$`content-type`, pretty_json = pretty_json)
   }
@@ -86,7 +105,7 @@ req_dry_run <- function(
     path = resp$path,
     query = resp$query,
     body = resp$body,
-    headers = headers_flatten(headers, redact = redact_headers)
+    headers = headers_flatten(headers, redact = secrets == "redact")
   ))
 }
 

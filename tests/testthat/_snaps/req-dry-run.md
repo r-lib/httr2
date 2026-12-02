@@ -57,12 +57,57 @@
 ---
 
     Code
-      out <- req_dry_run(req, redact_headers = FALSE)
+      out <- req_dry_run(req, secrets = "reveal")
     Output
       GET / HTTP/1.1
       accept: */*
       authorization: Basic dXNlcjpwYXNzd29yZA==
       
+
+# req_dry_run(redact_headers =) is deprecated
+
+    Code
+      . <- req_dry_run(req, quiet = TRUE, redact_headers = FALSE)
+    Condition
+      Warning:
+      The `redact_headers` argument of `req_dry_run()` is deprecated as of httr2 1.4.0.
+      i Please use the `secrets` argument instead.
+
+# body secrets are redacted
+
+    Code
+      req_dry_run(req)
+    Output
+      POST / HTTP/1.1
+      accept: */*
+      content-type: application/x-www-form-urlencoded
+      
+      user=hadley&password=%3CREDACTED%3E
+
+---
+
+    Code
+      req_dry_run(req)
+    Output
+      POST / HTTP/1.1
+      accept: */*
+      content-type: application/json
+      
+      {
+        "user": "hadley",
+        "password": "<REDACTED>"
+      }
+
+# body secrets can be revealed
+
+    Code
+      req_dry_run(req, secrets = "reveal")
+    Output
+      POST / HTTP/1.1
+      accept: */*
+      content-type: application/x-www-form-urlencoded
+      
+      user=hadley&password=fake-password
 
 # query strings are shown (#868)
 

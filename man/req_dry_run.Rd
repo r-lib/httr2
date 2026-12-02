@@ -7,7 +7,8 @@
 req_dry_run(
   req,
   quiet = FALSE,
-  redact_headers = TRUE,
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated(),
   testing_headers = is_testing(),
   pretty_json = getOption("httr2_pretty_json", TRUE)
 )
@@ -17,9 +18,15 @@ req_dry_run(
 
 \item{quiet}{If \code{TRUE} doesn't print anything.}
 
-\item{redact_headers}{Redact confidential data in the headers? Currently
-redacts the contents of the Authorization header to prevent you from
-accidentally leaking credentials when debugging/reprexing.}
+\item{secrets}{What to do with \link[=secret_value]{secrets} in headers and the
+body?
+\itemize{
+\item \code{"redact"} (the default) replaces them with \verb{<REDACTED>}.
+\item \code{"reveal"} shows their values.
+}}
+
+\item{redact_headers}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{secrets}
+instead.}
 
 \item{testing_headers}{If \code{TRUE}, removes headers that httr2 would otherwise
 be automatically added, which are likely to change across test runs. This
@@ -64,6 +71,6 @@ request("http://example.com") |> req_dry_run()
 req <- request("http://example.com") |> req_auth_basic("user", "password")
 req |> req_dry_run()
 
-# if you need to see it, use redact_headers = FALSE
-req |> req_dry_run(redact_headers = FALSE)
+# if you need to see it, use secrets = "reveal"
+req |> req_dry_run(secrets = "reveal")
 }

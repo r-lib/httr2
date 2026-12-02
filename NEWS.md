@@ -12,6 +12,8 @@
 * `req_cache()` now respects `Cache-Control: no-store` when it isn't the first directive (#874).
 * `req_cache()` no longer returns status 304 for revalidated responses.
 * Requests saved to disk and reloaded now error when performed if a `secret_value()` header was dropped, instead of silently sending the request without the header; `req_get_headers(req, "reveal")` also errors for dropped values instead of silently omitting them.
+* `req_dry_run()` argument `redact_headers` is deprecated in favour of `secrets` (#917).
+* `req_dry_run()` now redacts secrets in the request body, matching its treatment of secret headers (#917).
 * `req_dry_run()` now shows the URL's query string in the printed request line and returns it in the `query` element of its result; previously both omitted it (@wikisqueaks, #868).
 * `req_dry_run()` once again redacts credentials added by `req_oauth_*()` and `req_auth_aws_v4()`.
 * `req_error()` and `req_retry()` now name the callback in arity errors.

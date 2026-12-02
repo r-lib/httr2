@@ -30,8 +30,32 @@ test_that("authorization headers are redacted", {
 
   # unless specifically requested
   req <- request("http://example.com") |> req_auth_basic("user", "password")
-  expect_snapshot(out <- req_dry_run(req, redact_headers = FALSE))
+  expect_snapshot(out <- req_dry_run(req, secrets = "reveal"))
   expect_equal(out$headers$authorization, "Basic dXNlcjpwYXNzd29yZA==")
+})
+
+test_that("req_dry_run(redact_headers =) is deprecated", {
+  req <- request("http://example.com") |> req_auth_basic("user", "password")
+  expect_snapshot(. <- req_dry_run(req, quiet = TRUE, redact_headers = FALSE))
+})
+
+test_that("body secrets are redacted", {
+  req <- request("http://example.com") |>
+    req_body_form(user = "hadley", password = secret_value("fake-password"))
+  expect_snapshot(req_dry_run(req))
+
+  req <- request("http://example.com") |>
+    req_body_json(list(
+      user = "hadley",
+      password = secret_value("fake-password")
+    ))
+  expect_snapshot(req_dry_run(req))
+})
+
+test_that("body secrets can be revealed", {
+  req <- request("http://example.com") |>
+    req_body_form(user = "hadley", password = secret_value("fake-password"))
+  expect_snapshot(req_dry_run(req, secrets = "reveal"))
 })
 
 test_that("headers added when signing are redacted", {
