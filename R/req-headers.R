@@ -136,6 +136,12 @@ req_get_headers <- function(req, redacted = c("drop", "redact", "reveal")) {
       headers[is_redacted(headers)],
       secret_format
     )
+  } else {
+    headers[is_redacted(headers)] <- lapply(
+      headers[is_redacted(headers)],
+      secret_reveal
+    )
   }
-  headers_flatten(headers, redact = FALSE)
+
+  unclass(headers)
 }

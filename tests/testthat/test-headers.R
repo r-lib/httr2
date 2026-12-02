@@ -28,8 +28,8 @@ test_that("print and str redact headers", {
 
 test_that("subsetting is case insensitive", {
   x <- new_headers(list(x = 1))
-  expect_equal(x$X, 1)
-  expect_equal(x[["X"]], 1)
+  expect_equal(x$X, "1")
+  expect_equal(x[["X"]], "1")
   expect_equal(x["X"], new_headers(list(x = 1)))
 })
 
@@ -41,10 +41,10 @@ test_that("new_headers checks inputs", {
   })
 })
 
-test_that("can flatten repeated inputs", {
-  expect_equal(headers_flatten(list()), list())
-  expect_equal(headers_flatten(list(x = 1)), list(x = "1"))
-  expect_equal(headers_flatten(list(x = 1:2)), list(x = "1,2"))
+test_that("new_headers collapses repeated inputs", {
+  expect_equal(headers_flatten(new_headers(list())), list())
+  expect_equal(headers_flatten(new_headers(list(x = 1))), list(x = "1"))
+  expect_equal(headers_flatten(new_headers(list(x = 1:2))), list(x = "1,2"))
 })
 
 # redaction -------------------------------------------------------------------

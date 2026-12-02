@@ -39,11 +39,13 @@ new_headers <- function(x, redact = character(), error_call = caller_env()) {
     }
   }
 
+  # Collapse repeated headers into a single comma-separated string
+  # https://datatracker.ietf.org/doc/html/rfc7230#section-3.2.2
+  collapse <- map_lgl(x, is.atomic) & !is_redacted(x)
+  x[collapse] <- lapply(x[collapse], paste, collapse = ",")
+
   needs_redact <- !is_redacted(x) & (tolower(names(x)) %in% tolower(redact))
-  x[needs_redact] <- lapply(
-    x[needs_redact],
-    \(x) new_secret_value(paste(x, collapse = ","))
-  )
+  x[needs_redact] <- lapply(x[needs_redact], new_secret_value)
 
   structure(x, class = "httr2_headers")
 }
@@ -104,16 +106,12 @@ which_redacted <- function(x) {
   names(x)[is_redacted(x)]
 }
 
-# Flatten headers object into a list suitable either for display (if redacted)
-# or passing to curl (if not redacted).
+# Resolve secrets in a headers object (whose other values are already flat
+# strings, see `new_headers()`) into a list suitable either for display (if
+# redacted) or passing to curl (if not redacted).
 headers_flatten <- function(x, redact = TRUE) {
   is_redacted <- is_redacted(x)
-
-  out <- vector("list", length(x))
-  names(out) <- names(x)
-
-  # https://datatracker.ietf.org/doc/html/rfc7230#section-3.2.2
-  out[!is_redacted] <- lapply(x[!is_redacted], paste, collapse = ",")
+  out <- unclass(x)
 
   if (redact) {
     out[is_redacted] <- lapply(x[is_redacted], function(x) {
