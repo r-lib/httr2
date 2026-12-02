@@ -38,12 +38,14 @@ the bodies of \code{\link[=req_body_json]{req_body_json()}}, \code{\link[=req_bo
 }
 \examples{
 # In real life, set the env var in your .Renviron, not with Sys.setenv()
-Sys.setenv(EXAMPLE_TOKEN = "token123")
+Sys.setenv(HTTR2_EXAMPLE_TOKEN = "token123")
 
 # Read the token from an env var at perform time:
 request("http://example.com") |>
-  req_auth_bearer_token(secret_envvar("EXAMPLE_TOKEN")) |>
+  req_auth_bearer_token(secret_envvar("HTTR2_EXAMPLE_TOKEN")) |>
   req_dry_run()
+
+Sys.unsetenv("HTTR2_EXAMPLE_TOKEN")
 }
 \seealso{
 \href{https://httr2.r-lib.org/articles/secrets.html}{Managing secrets}
