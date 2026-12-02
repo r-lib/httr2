@@ -224,7 +224,7 @@ attr(obfuscate, "srcref") <- "function(x) {}"
 #' @export
 #' @rdname obfuscate
 obfuscated <- function(x) {
-  structure(x, class = "httr2_obfuscated")
+  structure(x, class = c("httr2_obfuscated", "httr2_secret"))
 }
 
 #' @export
@@ -253,21 +253,16 @@ is_obfuscated <- function(x) {
 #' wherever httr2 displays them (e.g. in [print()], [req_dry_run()], and
 #' [req_verbose()]), so they can't leak into console output or log files.
 #'
-#' * `secret_envvar()` records the name of an environment variable, reading
-#'   its value at perform time. This is the recommended way to supply
-#'   credentials: store the value in your `.Renviron` (for local work) or in
-#'   your CI system's secret store, and never put it in your code.
-#' * `secret_value()` wraps a value you already have. The value is held in a
-#'   weak reference, so it is never written to disk: if you save a request
-#'   (with e.g. [saveRDS()]) that contains a `secret_value()` and reload it,
-#'   the secret is silently dropped from headers and errors when revealed
-#'   from a body.
+#' There are three ways to store secrets:
 #'
-#' Additionally, any zero-argument function that returns a string can be used
-#' as a secret, e.g. `\() keyring::key_get("example")`. Note that a function
-#' is saved with whatever it captures: `\() key` stores `key` inside the
-#' request, so either look the value up inside the function or wrap it in
-#' `secret_value()`.
+#' * Use `secret_envvar()` to retrieve the value of an environment variable.
+#'
+#' * Use a zero-argument function to retrieve credentials stored other ways,
+#'   e.g. `\() keyring::key_get("example")`.
+#'
+#' * Use `secret_value()` if you already have a value. It's better to retrieve
+#'   values dynamically, when possible, but but `secret_value()` stores the value
+#'   in a weak reference, so it can't be written to disk.
 #'
 #' Secrets can be used in [req_headers()], [req_auth_basic()],
 #' [req_auth_bearer_token()], [req_auth_aws_v4()], [oauth_client()], and in
@@ -276,18 +271,15 @@ is_obfuscated <- function(x) {
 #'
 #' @param x A string to store.
 #' @param name The name of an environment variable.
-#' @returns A secret.
 #' @seealso [Managing secrets](https://httr2.r-lib.org/articles/secrets.html)
 #'   for a full overview of working with secrets.
 #' @export
 #' @examples
-#' req <- request("http://example.com")
-#'
 #' # In real life, set the env var in your .Renviron, not with Sys.setenv()
 #' Sys.setenv(EXAMPLE_TOKEN = "token123")
 #'
 #' # Read the token from an env var at perform time:
-#' req |>
+#' request("http://example.com") |>
 #'   req_auth_bearer_token(secret_envvar("EXAMPLE_TOKEN")) |>
 #'   req_dry_run()
 secret_value <- function(x) {
@@ -296,13 +288,12 @@ secret_value <- function(x) {
 }
 
 # Like secret_value(), but without the input check, so that new_headers()
-# can wrap any already-flattened value.
+# can wrap any already-flattened value. The value is held in a weak reference
+# so it is silently dropped when the secret is serialised.
 new_secret_value <- function(x) {
-  env <- new_environment(parent = baseenv())
+  env <- new_environment()
   env$ref <- new_weakref(env, x)
-  f <- function() rlang::wref_value(get("ref", environment()))
-  environment(f) <- env
-  structure(f, class = c("httr2_secret_value", "function"))
+  structure(env, class = c("httr2_secret_value", "httr2_secret"))
 }
 
 is_secret_value <- function(x) {
@@ -310,7 +301,7 @@ is_secret_value <- function(x) {
 }
 
 is_secret_dropped <- function(x) {
-  is_secret_value(x) && is.null(x())
+  is_secret_value(x) && is.null(rlang::wref_value(x$ref))
 }
 
 #' @export
@@ -334,7 +325,7 @@ secret_envvar <- function(name) {
   check_string(name, allow_empty = FALSE)
   structure(
     function() envvar_get(name),
-    class = c("httr2_secret_envvar", "function")
+    class = c("httr2_secret_envvar", "httr2_secret", "function")
   )
 }
 
@@ -358,23 +349,26 @@ str.httr2_secret_envvar <- function(object, ..., nest.lev = 0) {
 }
 
 is_secret <- function(x) {
-  is_obfuscated(x) || is.function(x)
+  is.function(x) || inherits(x, "httr2_secret")
 }
 
-# Derives a new secret from an existing secret (or a plain value) by applying
-# `f` to its value. If `x` is not a secret, applies `f` and returns a plain
-# value, so callers can use one code path for both secret and plain input.
 secret_map <- function(x, f) {
-  f <- as_function(f)
-  if (!is_secret(x)) {
-    f(x)
-  } else if (is_secret_value(x)) {
-    # Apply immediately so that `f` isn't stored with the secret
-    new_secret_value(f(secret_reveal(x)))
+  if (is_secret(x)) {
+    new_secret_mapped(x, f)
   } else {
-    attr(x, "httr2_secret_map") <- c(attr(x, "httr2_secret_map"), list(f))
-    x
+    f(x)
   }
+}
+
+new_secret_mapped <- function(secret, f) {
+  structure(
+    list(secret = secret, f = f),
+    class = c("httr2_secret_mapped", "httr2_secret")
+  )
+}
+
+is_secret_mapped <- function(x) {
+  inherits(x, "httr2_secret_mapped")
 }
 
 # Recursively resolve every secret in `x`
@@ -399,10 +393,27 @@ secrets_resolve_rec <- function(x, handle) {
 }
 
 secret_reveal <- function(x) {
-  value <- secret_reveal_base(x)
-  for (f in attr(x, "httr2_secret_map")) {
-    value <- f(value)
+  if (is_secret_mapped(x)) {
+    value <- x$f(secret_reveal(x$secret))
+  } else if (is_secret_value(x)) {
+    value <- rlang::wref_value(x$ref)
+    if (is.null(value)) {
+      cli::cli_abort(
+        c(
+          "A {.fn secret_value} is no longer available.",
+          i = "Secret values are removed when a request is saved; re-create it."
+        ),
+        class = "httr2_secret_dropped"
+      )
+    }
+  } else if (is_obfuscated(x)) {
+    value <- secret_decrypt(as.character(x), obfuscate_key())
+  } else if (is.function(x)) {
+    value <- x()
+  } else {
+    cli::cli_abort("Unknown secret type.", .internal = TRUE)
   }
+
   if (!is_string(value)) {
     cli::cli_abort(
       "A secret must resolve to a single string, not {obj_type_friendly(value)}."
@@ -411,27 +422,10 @@ secret_reveal <- function(x) {
   value
 }
 
-secret_reveal_base <- function(x) {
-  if (is_obfuscated(x)) {
-    # Strip attributes so `httr2_secret_map` doesn't confuse the decryption
-    secret_decrypt(as.character(x), obfuscate_key())
-  } else if (is_secret_dropped(x)) {
-    cli::cli_abort(
-      c(
-        "A {.fn secret_value} is no longer available.",
-        i = "Secret values are removed when a request is saved; re-create it."
-      ),
-      class = "httr2_secret_dropped"
-    )
-  } else if (is.function(x)) {
-    x()
-  } else {
-    cli::cli_abort("Unknown secret type.", .internal = TRUE)
-  }
-}
-
 secret_format <- function(x) {
-  if (is_secret_value(x)) {
+  if (is_secret_mapped(x)) {
+    secret_format(x$secret)
+  } else if (is_secret_value(x)) {
     "<REDACTED>"
   } else if (is_obfuscated(x)) {
     "<REDACTED (obfuscated)>"

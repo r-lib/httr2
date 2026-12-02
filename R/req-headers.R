@@ -112,11 +112,16 @@ check_header_values <- function(..., error_call = caller_env()) {
 #' @export
 #' @examples
 #' req <- request("http://example.com")
-#' req <- req_headers(req, a = 1L, b = 2L, .redact = "a")
+#' req <- req_headers(req,
+#'   a = secret_value("xyz"),
+#'   b = secret_envvar("R_HOME"),
+#'   c = \() sample(letters, 1),
+#'   d = "def"
+#' )
 #'
-#' req_get_headers(req, "drop")
-#' req_get_headers(req, "redact")
-#' req_get_headers(req, "reveal")
+#' str(req_get_headers(req, "drop"))
+#' str(req_get_headers(req, "redact"))
+#' str(req_get_headers(req, "reveal"))
 req_get_headers <- function(req, redacted = c("drop", "redact", "reveal")) {
   check_request(req)
   redacted <- arg_match(redacted)

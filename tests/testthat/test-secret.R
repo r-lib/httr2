@@ -147,25 +147,25 @@ test_that("secret_map passes plain values through", {
   expect_equal(secret_map("x", toupper), "X")
 })
 
-test_that("secret_map preserves secret type", {
+test_that("secret_map wraps secrets, preserving redaction", {
   withr::local_envvar(SECRET_ENVVAR_TEST = "abc")
 
   x <- secret_map(secret_envvar("SECRET_ENVVAR_TEST"), toupper)
-  expect_true(is_secret_envvar(x))
+  expect_true(is_secret_mapped(x))
   expect_equal(secret_reveal(x), "ABC")
   expect_equal(secret_format(x), "<REDACTED (env: SECRET_ENVVAR_TEST)>")
 
   x <- secret_map(secret_value("abc"), toupper)
-  expect_true(is_secret_value(x))
   expect_equal(secret_reveal(x), "ABC")
+  expect_equal(secret_format(x), "<REDACTED>")
 
   x <- secret_map(obfuscated("JKWA-5KOJpjZcuwVYjILoayq4A"), toupper)
-  expect_true(is_obfuscated(x))
   expect_equal(secret_reveal(x), "ABC")
+  expect_equal(secret_format(x), "<REDACTED (obfuscated)>")
 
   x <- secret_map(\() "abc", toupper)
-  expect_true(is.function(x))
   expect_equal(secret_reveal(x), "ABC")
+  expect_equal(secret_format(x), "<REDACTED (on-demand)>")
 })
 
 test_that("secret_map maps compose in order", {

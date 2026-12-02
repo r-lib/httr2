@@ -14,31 +14,21 @@ secret_envvar(name)
 
 \item{name}{The name of an environment variable.}
 }
-\value{
-A secret.
-}
 \description{
 These functions create \emph{secrets}: recipes for obtaining a credential that
 httr2 resolves only when the request is performed. Secrets are redacted
 wherever httr2 displays them (e.g. in \code{\link[=print]{print()}}, \code{\link[=req_dry_run]{req_dry_run()}}, and
 \code{\link[=req_verbose]{req_verbose()}}), so they can't leak into console output or log files.
-\itemize{
-\item \code{secret_envvar()} records the name of an environment variable, reading
-its value at perform time. This is the recommended way to supply
-credentials: store the value in your \code{.Renviron} (for local work) or in
-your CI system's secret store, and never put it in your code.
-\item \code{secret_value()} wraps a value you already have. The value is held in a
-weak reference, so it is never written to disk: if you save a request
-(with e.g. \code{\link[=saveRDS]{saveRDS()}}) that contains a \code{secret_value()} and reload it,
-the secret is silently dropped from headers and errors when revealed
-from a body.
-}
 
-Additionally, any zero-argument function that returns a string can be used
-as a secret, e.g. \verb{\\() keyring::key_get("example")}. Note that a function
-is saved with whatever it captures: \verb{\\() key} stores \code{key} inside the
-request, so either look the value up inside the function or wrap it in
-\code{secret_value()}.
+There are three ways to store secrets:
+\itemize{
+\item Use \code{secret_envvar()} to retrieve the value of an environment variable.
+\item Use a zero-argument function to retrieve credentials stored other ways,
+e.g. \verb{\\() keyring::key_get("example")}.
+\item Use \code{secret_value()} if you already have a value. It's better to retrieve
+values dynamically, when possible, but but \code{secret_value()} stores the value
+in a weak reference, so it can't be written to disk.
+}
 
 Secrets can be used in \code{\link[=req_headers]{req_headers()}}, \code{\link[=req_auth_basic]{req_auth_basic()}},
 \code{\link[=req_auth_bearer_token]{req_auth_bearer_token()}}, \code{\link[=req_auth_aws_v4]{req_auth_aws_v4()}}, \code{\link[=oauth_client]{oauth_client()}}, and in
@@ -46,13 +36,11 @@ the bodies of \code{\link[=req_body_json]{req_body_json()}}, \code{\link[=req_bo
 \code{\link[=req_body_multipart]{req_body_multipart()}}.
 }
 \examples{
-req <- request("http://example.com")
-
 # In real life, set the env var in your .Renviron, not with Sys.setenv()
 Sys.setenv(EXAMPLE_TOKEN = "token123")
 
 # Read the token from an env var at perform time:
-req |>
+request("http://example.com") |>
   req_auth_bearer_token(secret_envvar("EXAMPLE_TOKEN")) |>
   req_dry_run()
 }

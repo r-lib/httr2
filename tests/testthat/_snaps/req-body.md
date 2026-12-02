@@ -64,7 +64,7 @@
     Code
       req_body_apply(req)
     Condition
-      Error in `secret_reveal_base()`:
+      Error in `secret_reveal()`:
       ! A `secret_value()` is no longer available.
       i Secret values are removed when a request is saved; re-create it.
 

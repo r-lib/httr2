@@ -116,10 +116,9 @@ headers_flatten <- function(x, redact = TRUE) {
   out[!is_redacted] <- lapply(x[!is_redacted], paste, collapse = ",")
 
   if (redact) {
-    out[is_redacted] <- lapply(
-      x[is_redacted],
-      \(x) redacted_sentinel(secret_format(x))
-    )
+    out[is_redacted] <- lapply(x[is_redacted], function(x) {
+      redacted_sentinel(secret_format(x))
+    })
   } else {
     out[is_redacted] <- lapply(x[is_redacted], function(x) {
       if (!is_secret_dropped(x)) secret_reveal(x)
