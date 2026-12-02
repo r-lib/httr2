@@ -10,6 +10,14 @@
 #'
 #' Adding a body to a request will automatically switch the method to POST.
 #'
+#' @section Secrets:
+#' `req_body_json()`, `req_body_json_modify()`, `req_body_form()`, and
+#' `req_body_multipart()` accept secrets (see [secret_value()]) in the body
+#' data; for `req_body_json()` they can appear at any depth of the list.
+#' Secrets are resolved only when the request is performed and are redacted
+#' everywhere the request is displayed. Secrets can't be used in raw, string,
+#' or file bodies.
+#'
 #' @inheritParams req_perform
 #' @param type MIME content type. The default, `""`, will not emit a
 #'   `Content-Type` header.  Ignored if you have set a `Content-Type` header
@@ -46,6 +54,16 @@
 #' # with multipart encoding
 #' req |>
 #'   req_body_multipart(a = curl::form_file(path), b = "some data") |>
+#'   req_dry_run()
+#'
+#' # Secrets are resolved when the request is performed and are redacted
+#' # everywhere the request is displayed:
+#' password <- secret_envvar("PASSWORD")
+#' req |>
+#'   req_body_form(user = "hadley", password = password) |>
+#'   req_dry_run()
+#' req |>
+#'   req_body_json(list(user = "hadley", password = password)) |>
 #'   req_dry_run()
 #' @name req_body
 #' @aliases NULL
@@ -85,7 +103,8 @@ req_body_file <- function(req, path, type = "") {
 
 #' @export
 #' @rdname req_body
-#' @param data Data to include in body.
+#' @param data Data to include in body. Elements can be secrets; see the
+#'   secrets section below.
 #' @param auto_unbox Should length-1 vectors be automatically "unboxed" to
 #'   JSON scalars?
 #' @param digits How many digits of precision should numbers use in JSON?
@@ -138,12 +157,12 @@ req_body_json_modify <- function(req, ...) {
 #'   data in the body.
 #'
 #'   * For `req_body_form()`, the values must be strings (or things easily
-#'     coerced to strings). Vectors are converted to strings using the
-#'     value of `.multi`.
-#'   * For `req_body_multipart()` the values must be strings or objects
-#'     produced by [curl::form_file()]/[curl::form_data()].
+#'     coerced to strings) or secrets. Vectors are converted to strings using
+#'     the value of `.multi`.
+#'   * For `req_body_multipart()` the values must be strings, secrets, or
+#'     objects produced by [curl::form_file()]/[curl::form_data()].
 #'   * For `req_body_json_modify()`, any simple data made from atomic vectors
-#'     and lists.
+#'     and lists, including secrets.
 #'
 #'   `req_body_json()` uses this argument differently; it takes additional
 #'   arguments passed on to  [jsonlite::toJSON()].
