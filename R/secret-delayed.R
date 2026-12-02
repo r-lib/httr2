@@ -75,6 +75,19 @@ secret_envvar <- function(name) {
     class = c("httr2_secret_envvar", "httr2_secret", "function")
   )
 }
+envvar_get <- function(name, call = caller_env()) {
+  value <- Sys.getenv(name)
+  if (identical(value, "")) {
+    msg <- cli::format_inline("Can't find env var {.envvar {name}}.")
+    if (is_testing()) {
+      testthat::skip(msg)
+    } else {
+      cli::cli_abort(msg, class = "httr2_secret_missing", call = call)
+    }
+  }
+  value
+}
+
 
 is_secret_envvar <- function(x) {
   inherits(x, "httr2_secret_envvar")
@@ -129,20 +142,17 @@ is_secret_mapped <- function(x) {
 }
 
 # Recursively resolve every secret in `x`
-secrets_resolve <- function(x, handle = c("reveal", "redact", "remove")) {
-  handle <- arg_match(handle)
-  secrets_resolve_rec(x, handle)
-}
-secrets_resolve_rec <- function(x, handle) {
+secrets_resolve <- function(x, handle = "reveal") {
   if (is_secret(x)) {
     switch(
       handle,
       reveal = secret_reveal(x),
       redact = secret_format(x),
-      remove = NULL
+      remove = NULL,
+      cli::cli_abort("Invalid handle {handle}.", .internal = TRUE)
     )
   } else if (is.list(x)) {
-    x[] <- lapply(x, secrets_resolve_rec, handle = handle)
+    x[] <- lapply(x, secrets_resolve, handle = handle)
     x
   } else {
     x
@@ -204,17 +214,4 @@ check_string_or_secret <- function(
     return(invisible(x))
   }
   check_string(x, ..., allow_null = allow_null, arg = arg, call = call)
-}
-
-envvar_get <- function(name, call = caller_env()) {
-  value <- Sys.getenv(name)
-  if (identical(value, "")) {
-    msg <- cli::format_inline("Can't find env var {.envvar {name}}.")
-    if (is_testing()) {
-      testthat::skip(msg)
-    } else {
-      cli::cli_abort(msg, class = "httr2_secret_missing", call = call)
-    }
-  }
-  value
 }
