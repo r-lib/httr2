@@ -99,6 +99,16 @@ is_secret <- function(x) {
   is.function(x) || inherits(x, "httr2_secret")
 }
 
+# Reveal a dynamic secret and store the result as a static `secret_value()`,
+# so retrieval happens once and the value stays redacted.
+secret_freeze <- function(x) {
+  if (is_secret(x) && !is_secret_value(x)) {
+    secret_value(secret_reveal(x))
+  } else {
+    x
+  }
+}
+
 secret_map <- function(x, f) {
   if (is_secret(x)) {
     new_secret_mapped(x, f)

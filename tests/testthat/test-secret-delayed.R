@@ -29,6 +29,18 @@ test_that("secret_value checks its input", {
   expect_snapshot(error = TRUE, secret_value(1))
 })
 
+test_that("secret_freeze freezes dynamic secrets", {
+  frozen <- secret_freeze(\() "abc")
+  expect_true(is_secret_value(frozen))
+  expect_equal(secret_reveal(frozen), "abc")
+})
+
+test_that("secret_freeze passes through other values", {
+  x <- secret_value("abc")
+  expect_identical(secret_freeze(x), x)
+  expect_identical(secret_freeze("abc"), "abc")
+})
+
 test_that("secret_value doesn't survive serialization", {
   x <- secret_value("super-secret")
 

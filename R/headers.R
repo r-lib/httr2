@@ -127,16 +127,3 @@ headers_flatten <- function(x, redact = TRUE) {
 
   out
 }
-
-# Resolve all secrets (apart from `secret_value()`s, which are already as
-# resolved as they can be) so that this happens once per perform. Idempotent.
-headers_resolve <- function(req) {
-  req$headers[] <- lapply(req$headers, function(x) {
-    if (is_secret(x) && !is_secret_value(x)) {
-      secret_value(secret_reveal(x))
-    } else {
-      x
-    }
-  })
-  req
-}

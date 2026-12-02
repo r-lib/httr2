@@ -248,9 +248,12 @@ req_verbosity <- function(req, verbosity, error_call = caller_env()) {
 # Must call req_prepare(), then req_handle(), then after the request has been
 # performed, req_completed() (on the prepared requests)
 req_prepare <- function(req) {
+  # Freeze and hide header secrets. Body secrets for json and form are handled by
+  # by req_body_apply()
+  req$headers[] <- lapply(req$headers, secret_freeze)
+
   req <- req_method_apply(req)
   req <- req_body_apply(req)
-  req <- headers_resolve(req)
   if (!req_has_user_agent(req)) {
     req <- req_user_agent(req)
   }
