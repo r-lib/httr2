@@ -127,20 +127,14 @@ req_get_headers <- function(req, redacted = c("drop", "redact", "reveal")) {
   redacted <- arg_match(redacted)
 
   headers <- req$headers
-  headers <- headers[!is_redacted_empty(headers)]
+  is_redacted <- is_redacted(headers)
 
   if (redacted == "drop") {
-    headers <- headers[!is_redacted(headers)]
+    headers <- headers[!is_redacted]
   } else if (redacted == "redact") {
-    headers[is_redacted(headers)] <- lapply(
-      headers[is_redacted(headers)],
-      secret_format
-    )
+    headers[is_redacted] <- lapply(headers[is_redacted], secret_format)
   } else {
-    headers[is_redacted(headers)] <- lapply(
-      headers[is_redacted(headers)],
-      secret_reveal
-    )
+    headers[is_redacted] <- lapply(headers[is_redacted], \(x) secret_reveal(x))
   }
 
   unclass(headers)

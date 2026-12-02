@@ -54,3 +54,21 @@
       ! Each element of `x` must be an atomic vector or a secret.
       i `x[[1]]` is a <data.frame> object.
 
+# redacted values can't be serialized
+
+    Code
+      headers_flatten(loaded, FALSE)
+    Condition
+      Error in `secret_reveal()`:
+      ! A `secret_value()` is no longer available.
+      i Secret values are removed when a request is saved; re-create it.
+
+# serialized redacted value errors on perform
+
+    Code
+      req_perform(req)
+    Condition
+      Error in `secret_reveal()`:
+      ! A `secret_value()` is no longer available.
+      i Secret values are removed when a request is saved; re-create it.
+

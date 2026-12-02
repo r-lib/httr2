@@ -11,6 +11,15 @@
       Error in `req_headers()`:
       ! All components of `...` must be named.
 
+# dropped secret headers are dropped, redacted, or error
+
+    Code
+      req_get_headers(req2, "reveal")
+    Condition
+      Error in `secret_reveal()`:
+      ! A `secret_value()` is no longer available.
+      i Secret values are removed when a request is saved; re-create it.
+
 # is case insensitive
 
     Code

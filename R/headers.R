@@ -98,10 +98,6 @@ str.httr2_headers <- function(object, ..., nest.lev = 0, no.list = FALSE) {
 is_redacted <- function(x) {
   map_lgl(x, is_secret)
 }
-is_redacted_empty <- function(x) {
-  map_lgl(x, is_secret_dropped)
-}
-
 which_redacted <- function(x) {
   names(x)[is_redacted(x)]
 }
@@ -118,11 +114,7 @@ headers_flatten <- function(x, redact = TRUE) {
       redacted_sentinel(secret_format(x))
     })
   } else {
-    out[is_redacted] <- lapply(x[is_redacted], function(x) {
-      if (!is_secret_dropped(x)) secret_reveal(x)
-    })
-    # need to strip serialized secret_values that now yield NULL
-    out <- compact(out)
+    out[is_redacted] <- lapply(x[is_redacted], \(x) secret_reveal(x))
   }
 
   out

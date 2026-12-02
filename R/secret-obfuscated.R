@@ -61,3 +61,13 @@ print.httr2_obfuscated <- function(x, ...) {
 is_obfuscated <- function(x) {
   inherits(x, "httr2_obfuscated")
 }
+
+#' @export
+secret_reveal.httr2_obfuscated <- function(x) {
+  secret_decrypt(as.character(x), obfuscate_key())
+}
+
+#' @export
+secret_format.httr2_obfuscated <- function(x) {
+  "<REDACTED (obfuscated)>"
+}

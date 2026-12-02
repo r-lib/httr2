@@ -52,8 +52,28 @@ is_secret_dropped <- function(x) {
 }
 
 #' @export
+secret_reveal.httr2_secret_value <- function(x) {
+  value <- rlang::wref_value(x$ref)
+  if (is.null(value)) {
+    cli::cli_abort(
+      c(
+        "A {.fn secret_value} is no longer available.",
+        i = "Secret values are removed when a request is saved; re-create it."
+      ),
+      class = "httr2_secret_dropped"
+    )
+  }
+  value
+}
+
+#' @export
+secret_format.httr2_secret_value <- function(x) {
+  "<REDACTED>"
+}
+
+#' @export
 format.httr2_secret_value <- function(x, ...) {
-  secret_format(x)
+  secret_format.httr2_secret_value(x)
 }
 #' @export
 print.httr2_secret_value <- function(x, ...) {
@@ -63,7 +83,7 @@ print.httr2_secret_value <- function(x, ...) {
 #' @export
 str.httr2_secret_value <- function(object, ..., nest.lev = 0) {
   str_leading_space(nest.lev)
-  cat(secret_format(object), "\n", sep = "")
+  cat(secret_format.httr2_secret_value(object), "\n", sep = "")
 }
 
 #' @export
@@ -94,8 +114,18 @@ is_secret_envvar <- function(x) {
 }
 
 #' @export
+secret_reveal.httr2_secret_envvar <- function(x) {
+  x()
+}
+
+#' @export
+secret_format.httr2_secret_envvar <- function(x) {
+  paste0("<REDACTED (env: ", fn_env(x)$name, ")>")
+}
+
+#' @export
 format.httr2_secret_envvar <- function(x, ...) {
-  secret_format(x)
+  secret_format.httr2_secret_envvar(x)
 }
 #' @export
 print.httr2_secret_envvar <- function(x, ...) {
@@ -105,7 +135,7 @@ print.httr2_secret_envvar <- function(x, ...) {
 #' @export
 str.httr2_secret_envvar <- function(object, ..., nest.lev = 0) {
   str_leading_space(nest.lev)
-  cat(secret_format(object), "\n", sep = "")
+  cat(secret_format.httr2_secret_envvar(object), "\n", sep = "")
 }
 
 is_secret <- function(x) {
@@ -120,25 +150,6 @@ secret_freeze <- function(x) {
   } else {
     x
   }
-}
-
-secret_map <- function(x, f) {
-  if (is_secret(x)) {
-    new_secret_mapped(x, f)
-  } else {
-    f(x)
-  }
-}
-
-new_secret_mapped <- function(secret, f) {
-  structure(
-    list(secret = secret, f = f),
-    class = c("httr2_secret_mapped", "httr2_secret")
-  )
-}
-
-is_secret_mapped <- function(x) {
-  inherits(x, "httr2_secret_mapped")
 }
 
 # Recursively resolve every secret in `x`
@@ -160,27 +171,12 @@ secrets_resolve <- function(x, handle = "reveal") {
 }
 
 secret_reveal <- function(x) {
-  if (is_secret_mapped(x)) {
-    value <- x$f(secret_reveal(x$secret))
-  } else if (is_secret_value(x)) {
-    value <- rlang::wref_value(x$ref)
-    if (is.null(value)) {
-      cli::cli_abort(
-        c(
-          "A {.fn secret_value} is no longer available.",
-          i = "Secret values are removed when a request is saved; re-create it."
-        ),
-        class = "httr2_secret_dropped"
-      )
-    }
-  } else if (is_obfuscated(x)) {
-    value <- secret_decrypt(as.character(x), obfuscate_key())
-  } else if (is.function(x)) {
-    value <- x()
-  } else {
-    cli::cli_abort("Unknown secret type.", .internal = TRUE)
-  }
+  UseMethod("secret_reveal")
+}
 
+#' @export
+secret_reveal.function <- function(x) {
+  value <- x()
   if (!is_string(value)) {
     cli::cli_abort(
       "A secret must resolve to a single string, not {obj_type_friendly(value)}."
@@ -190,17 +186,12 @@ secret_reveal <- function(x) {
 }
 
 secret_format <- function(x) {
-  if (is_secret_mapped(x)) {
-    secret_format(x$secret)
-  } else if (is_secret_value(x)) {
-    "<REDACTED>"
-  } else if (is_obfuscated(x)) {
-    "<REDACTED (obfuscated)>"
-  } else if (is_secret_envvar(x)) {
-    paste0("<REDACTED (env: ", fn_env(x)$name, ")>")
-  } else {
-    "<REDACTED (on-demand)>"
-  }
+  UseMethod("secret_format")
+}
+
+#' @export
+secret_format.function <- function(x) {
+  "<REDACTED (on-demand)>"
 }
 
 check_string_or_secret <- function(

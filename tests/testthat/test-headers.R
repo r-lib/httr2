@@ -60,10 +60,10 @@ test_that("redacted values can't be serialized", {
 
   loaded <- readRDS(path)
   expect_equal(headers_flatten(loaded), list(a = redacted_sentinel(), b = "y"))
-  expect_equal(headers_flatten(loaded, FALSE), list(b = "y"))
+  expect_snapshot(error = TRUE, headers_flatten(loaded, FALSE))
 })
 
-test_that("serialized redacted value doesn't cause curl errors", {
+test_that("serialized redacted value errors on perform", {
   path <- withr::local_tempfile()
 
   req <- request_test()
@@ -71,7 +71,7 @@ test_that("serialized redacted value doesn't cause curl errors", {
   saveRDS(req, path)
 
   req <- readRDS(path)
-  expect_no_error(req_perform(req))
+  expect_snapshot(error = TRUE, req_perform(req))
 })
 
 test_that("can unredacted values", {

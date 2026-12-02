@@ -3,7 +3,7 @@
 \name{secret_value}
 \alias{secret_value}
 \alias{secret_envvar}
-\title{Secrets resolved at perform time}
+\title{Safely include secrets in a request}
 \usage{
 secret_value(x)
 
@@ -26,8 +26,9 @@ There are three ways to store secrets:
 \item Use a zero-argument function to retrieve credentials stored other ways,
 e.g. \verb{\\() keyring::key_get("example")}.
 \item Use \code{secret_value()} if you already have a value. It's better to retrieve
-values dynamically, when possible, but but \code{secret_value()} stores the value
-in a weak reference, so it can't be written to disk.
+values dynamically, but \code{secret_value()} is better than embedding the value
+directly in the request because it's always redacted and because it's
+stored in weak reference, it can never be written to disk.
 }
 
 Secrets can be used in \code{\link[=req_headers]{req_headers()}}, \code{\link[=req_auth_basic]{req_auth_basic()}},
