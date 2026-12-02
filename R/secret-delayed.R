@@ -15,8 +15,8 @@
 #'
 #' * Use `secret_value()` if you already have a value. It's better to retrieve
 #'   values dynamically, but `secret_value()` is better than embedding the value
-#'   directly in the request because it's always redacted and because it's
-#'   stored in weak reference, it can never be written to disk.
+#'   directly in the request and it can never be written to disk (since it is
+#'   embedded in a weak ref).
 #'
 #' Secrets can be used in [req_headers()], [req_auth_basic()],
 #' [req_auth_bearer_token()], [req_auth_aws_v4()], [oauth_client()], and in
