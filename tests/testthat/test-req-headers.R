@@ -148,7 +148,7 @@ test_that("secret headers are resolved on the wire", {
       `x-fun` = \() "from-function",
       `x-obf` = obfuscated("ZdYJeG8zwISodg0nu4UxBhs")
     )
-  headers <- req_perform(req) |> resp_body_json() |> _$headers
+  headers <- resp_body_json(req_perform(req))$headers
   expect_equal(headers$`x-env`, "from-env")
   expect_equal(headers$`x-fun`, "from-function")
   expect_equal(headers$`x-obf`, "y")
@@ -157,7 +157,7 @@ test_that("secret headers are resolved on the wire", {
 test_that("obfuscated() header is no longer sent as ciphertext", {
   req <- request_test("/headers") |>
     req_headers(`x-obf` = obfuscated("ZdYJeG8zwISodg0nu4UxBhs"))
-  headers <- req_perform(req) |> resp_body_json() |> _$headers
+  headers <- resp_body_json(req_perform(req))$headers
   expect_equal(headers$`x-obf`, "y")
 })
 
