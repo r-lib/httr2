@@ -138,7 +138,7 @@ req |>
 
 # Secrets are resolved when the request is performed and are redacted
 # everywhere the request is displayed:
-password <- secret_value("fake-password")
+password <- secret_envvar("PASSWORD")
 req |>
   req_body_form(user = "hadley", password = password) |>
   req_dry_run()

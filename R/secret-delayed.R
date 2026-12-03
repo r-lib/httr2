@@ -6,7 +6,7 @@
 #' wherever httr2 displays them (e.g. in [print()], [req_dry_run()], and
 #' [req_verbose()]), so they can't leak into console output or log files.
 #'
-#' There are three ways to store secrets:
+#' There are four ways to store secrets:
 #'
 #' * Use `secret_envvar()` to retrieve the value of an environment variable.
 #'
@@ -17,6 +17,10 @@
 #'   values dynamically, but `secret_value()` is better than embedding the value
 #'   directly in the request and it can never be written to disk (since it is
 #'   embedded in a weak ref).
+#'
+#' * Use `obfuscated()` for mildly secret values that must be embedded in
+#'   package code, like OAuth client secrets. See [obfuscate()]; the options
+#'   above are generally better.
 #'
 #' Secrets can be used in [req_headers()], [req_auth_basic()],
 #' [req_auth_bearer_token()], [req_auth_aws_v4()], [oauth_client()], and in

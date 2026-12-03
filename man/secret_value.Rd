@@ -20,7 +20,7 @@ httr2 resolves only when the request is performed. Secrets are redacted
 wherever httr2 displays them (e.g. in \code{\link[=print]{print()}}, \code{\link[=req_dry_run]{req_dry_run()}}, and
 \code{\link[=req_verbose]{req_verbose()}}), so they can't leak into console output or log files.
 
-There are three ways to store secrets:
+There are four ways to store secrets:
 \itemize{
 \item Use \code{secret_envvar()} to retrieve the value of an environment variable.
 \item Use a zero-argument function to retrieve credentials stored other ways,
@@ -29,6 +29,9 @@ e.g. \verb{\\() keyring::key_get("example")}.
 values dynamically, but \code{secret_value()} is better than embedding the value
 directly in the request and it can never be written to disk (since it is
 embedded in a weak ref).
+\item Use \code{obfuscated()} for mildly secret values that must be embedded in
+package code, like OAuth client secrets. See \code{\link[=obfuscate]{obfuscate()}}; the options
+above are generally better.
 }
 
 Secrets can be used in \code{\link[=req_headers]{req_headers()}}, \code{\link[=req_auth_basic]{req_auth_basic()}},
