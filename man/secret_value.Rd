@@ -24,7 +24,8 @@ There are four ways to store secrets:
 \itemize{
 \item Use \code{secret_envvar()} to retrieve the value of an environment variable.
 \item Use a zero-argument function to retrieve credentials stored other ways,
-e.g. \verb{\\() keyring::key_get("example")}.
+e.g. \verb{\\() keyring::key_get("example")}. Avoid \verb{\\() value} as that will
+be serialized; instead use \code{secret_value()} described next.
 \item Use \code{secret_value()} if you already have a value. It's better to retrieve
 values dynamically, but \code{secret_value()} is better than embedding the value
 directly in the request and it can never be written to disk (since it is

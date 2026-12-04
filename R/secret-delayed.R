@@ -11,7 +11,8 @@
 #' * Use `secret_envvar()` to retrieve the value of an environment variable.
 #'
 #' * Use a zero-argument function to retrieve credentials stored other ways,
-#'   e.g. `\() keyring::key_get("example")`.
+#'   e.g. `\() keyring::key_get("example")`. Avoid `\() value` as that will
+#'   be serialized; instead use `secret_value()` described next.
 #'
 #' * Use `secret_value()` if you already have a value. It's better to retrieve
 #'   values dynamically, but `secret_value()` is better than embedding the value
