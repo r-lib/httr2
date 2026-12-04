@@ -1,4 +1,4 @@
-# req_perform_stream() has been soft deprecated
+# req_perform_stream() has been deprecated
 
     Code
       . <- req_perform_stream(req, function(x) NULL)

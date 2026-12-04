@@ -1,4 +1,4 @@
-test_that("req_perform_stream() has been soft deprecated", {
+test_that("req_perform_stream() has been deprecated", {
   req <- request_test("/stream-bytes/1024")
   expect_snapshot(. <- req_perform_stream(req, \(x) NULL))
 })
