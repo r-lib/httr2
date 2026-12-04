@@ -130,8 +130,8 @@ basics work:</p>
 <span><span class="co">#&gt;  $ total : int 1</span></span>
 <span><span class="co">#&gt;  $ data  :List of 1</span></span>
 <span><span class="co">#&gt;   ..$ :List of 3</span></span>
-<span><span class="co">#&gt;   .. ..$ title      : chr "Quis illum nihil enim."</span></span>
-<span><span class="co">#&gt;   .. ..$ description: chr "Veniam est voluptatem neque ipsum et provident. Quae voluptatum at nihil sit sit. Sint qui fuga doloribus provi"| __truncated__</span></span>
+<span><span class="co">#&gt;   .. ..$ title      : chr "Dolor nulla illum est et."</span></span>
+<span><span class="co">#&gt;   .. ..$ description: chr "Commodi ut voluptate laboriosam dolorum suscipit illo. Numquam et possimus provident corporis corrupti. Perspic"| __truncated__</span></span>
 <span><span class="co">#&gt;   .. ..$ url        : chr "https://picsum.photos/380/480"</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="errors">Errors<a class="anchor" aria-label="anchor" href="#errors"></a>
@@ -164,7 +164,7 @@ info is returned in the headers, so let’s check:</p>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Connection</span>: keep-alive</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">X-Powered-By</span>: PHP/8.3.8</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Cache-Control</span>: no-cache, private</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">Date</span>: Fri, 04 Dec 2026 16:55:50 GMT</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Date</span>: Fri, 04 Dec 2026 19:21:43 GMT</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">X-RateLimit-Limit</span>: 60</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">X-RateLimit-Remaining</span>: 56</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">Access-Control-Allow-Origin</span>: *</span></span></code></pre></div>
@@ -236,8 +236,8 @@ to the resource with query parameters. All parameters start with
 <span><span class="co">#&gt;  $ total : int 1</span></span>
 <span><span class="co">#&gt;  $ data  :List of 1</span></span>
 <span><span class="co">#&gt;   ..$ :List of 3</span></span>
-<span><span class="co">#&gt;   .. ..$ title      : chr "Est ipsum eos quasi quae."</span></span>
-<span><span class="co">#&gt;   .. ..$ description: chr "Blanditiis blanditiis facilis aut laudantium aut praesentium iusto. Ut aut voluptates et. Molestiae praesentium"| __truncated__</span></span>
+<span><span class="co">#&gt;   .. ..$ title      : chr "Nesciunt et magnam eius."</span></span>
+<span><span class="co">#&gt;   .. ..$ description: chr "Ex dolorem quis similique expedita voluptatum. Fugit molestiae et quam et totam animi dolores neque. Aut eum et"| __truncated__</span></span>
 <span><span class="co">#&gt;   .. ..$ url        : chr "https://picsum.photos/300/480"</span></span></code></pre></div>
 <p>I’ve made a few important choices here:</p>
 <ul>
@@ -299,24 +299,24 @@ wrapper would start something like this:</p>
 <span><span class="co">#&gt;  $ data  :List of 1</span></span>
 <span><span class="co">#&gt;   ..$ :List of 10</span></span>
 <span><span class="co">#&gt;   .. ..$ id       : int 1</span></span>
-<span><span class="co">#&gt;   .. ..$ firstname: chr "Lenny"</span></span>
-<span><span class="co">#&gt;   .. ..$ lastname : chr "Spencer"</span></span>
-<span><span class="co">#&gt;   .. ..$ email    : chr "alvah.murray@lubowitz.org"</span></span>
-<span><span class="co">#&gt;   .. ..$ phone    : chr "+13462234861"</span></span>
-<span><span class="co">#&gt;   .. ..$ birthday : chr "2002-02-06"</span></span>
+<span><span class="co">#&gt;   .. ..$ firstname: chr "Albin"</span></span>
+<span><span class="co">#&gt;   .. ..$ lastname : chr "Baumbach"</span></span>
+<span><span class="co">#&gt;   .. ..$ email    : chr "sadye15@hotmail.com"</span></span>
+<span><span class="co">#&gt;   .. ..$ phone    : chr "+13614082372"</span></span>
+<span><span class="co">#&gt;   .. ..$ birthday : chr "2001-06-01"</span></span>
 <span><span class="co">#&gt;   .. ..$ gender   : chr "male"</span></span>
 <span><span class="co">#&gt;   .. ..$ address  :List of 10</span></span>
 <span><span class="co">#&gt;   .. .. ..$ id            : int 1</span></span>
-<span><span class="co">#&gt;   .. .. ..$ street        : chr "20764 Zola Locks"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ streetName    : chr "Jade Expressway"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ buildingNumber: chr "5720"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ city          : chr "Elizaton"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ zipcode       : chr "23143"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ country       : chr "Australia"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ country_code  : chr "AU"</span></span>
-<span><span class="co">#&gt;   .. .. ..$ latitude      : num -51</span></span>
-<span><span class="co">#&gt;   .. .. ..$ longitude     : num 17.2</span></span>
-<span><span class="co">#&gt;   .. ..$ website  : chr "http://crona.info"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ street        : chr "739 Vito Drive"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ streetName    : chr "Jermaine Valley"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ buildingNumber: chr "9685"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ city          : chr "Elenorhaven"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ zipcode       : chr "14392"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ country       : chr "Equatorial Guinea"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ country_code  : chr "GQ"</span></span>
+<span><span class="co">#&gt;   .. .. ..$ latitude      : num -81.5</span></span>
+<span><span class="co">#&gt;   .. .. ..$ longitude     : num -62.7</span></span>
+<span><span class="co">#&gt;   .. ..$ website  : chr "http://jakubowski.com"</span></span>
 <span><span class="co">#&gt;   .. ..$ image    : chr "http://placeimg.com/640/480/people"</span></span></code></pre></div>
 <p>We could make it more user friendly by checking the input types, and
 returning the result as a tibble. I did a quick and dirty conversion
@@ -361,13 +361,13 @@ using purrr; depending on your needs you could use base R code or
 <span><span class="op">}</span></span>
 <span><span class="fu">faker_person</span><span class="op">(</span><span class="st">"male"</span>, quantity <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
-<span><span class="co">#&gt;   firstname lastname   email                   gender</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Reynold   Flatley    lzieme@langworth.com    male  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Bryon     Cartwright hyundt@beier.com        male  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Dino      West       littel.bryce@rempel.org male  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Valentin  Becker     wwolff@gmail.com        male  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> Monte     Steuber    ernser.clair@gmail.com  male</span></span></code></pre></div>
+<span><span class="co">#&gt;   firstname lastname   email                       gender</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Julius    Muller     aliya.reinger@hotmail.com   male  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Juwan     Schowalter grimes.georgianna@gmail.com male  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Alexander Cronin     lysanne.turner@reichel.info male  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Colt      Gutkowski  wyman.judah@gmail.com       male  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> Freeman   Lakin      ward.pearline@rice.com      male</span></span></code></pre></div>
 <p>The next steps would be to export and document this function; I’ll
 leave that up to you.</p>
 </div>

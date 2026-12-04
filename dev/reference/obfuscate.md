@@ -57,11 +57,11 @@ other (generally better) ways to manage secrets.
 
 ``` r
 obfuscate("good morning")
-#> obfuscated("EJ8CtFttebYpP5bzS7VktVLNgUnM6InRfBp_-A")
+#> obfuscated("zZ9C3adp_PMZ6rRUNTbHwM4mDqDOxRqskRG8mw")
 
 # Every time you obfuscate you'll get a different value because it
 # includes 16 bytes of random data which protects against certain types of
 # brute force attack
 obfuscate("good morning")
-#> obfuscated("8hqEFU0wHpkd3725xxRd6OaLmLGOY0ZZrV8wTQ")
+#> obfuscated("NQl2exmPUdg0TH4La0TDH368GOiDfIkqywDbNw")
 ```

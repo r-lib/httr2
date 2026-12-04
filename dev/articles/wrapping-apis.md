@@ -52,8 +52,8 @@ resp |> resp_body_json() |> str()
 #>  $ total : int 1
 #>  $ data  :List of 1
 #>   ..$ :List of 3
-#>   .. ..$ title      : chr "Quis illum nihil enim."
-#>   .. ..$ description: chr "Veniam est voluptatem neque ipsum et provident. Quae voluptatum at nihil sit sit. Sint qui fuga doloribus provi"| __truncated__
+#>   .. ..$ title      : chr "Dolor nulla illum est et."
+#>   .. ..$ description: chr "Commodi ut voluptate laboriosam dolorum suscipit illo. Numquam et possimus provident corporis corrupti. Perspic"| __truncated__
 #>   .. ..$ url        : chr "https://picsum.photos/380/480"
 ```
 
@@ -97,7 +97,7 @@ resp |> resp_headers()
 #> Connection: keep-alive
 #> X-Powered-By: PHP/8.3.8
 #> Cache-Control: no-cache, private
-#> Date: Fri, 04 Dec 2026 16:55:50 GMT
+#> Date: Fri, 04 Dec 2026 19:21:43 GMT
 #> X-RateLimit-Limit: 60
 #> X-RateLimit-Remaining: 56
 #> Access-Control-Allow-Origin: *
@@ -179,8 +179,8 @@ str(faker("images", width = 300))
 #>  $ total : int 1
 #>  $ data  :List of 1
 #>   ..$ :List of 3
-#>   .. ..$ title      : chr "Est ipsum eos quasi quae."
-#>   .. ..$ description: chr "Blanditiis blanditiis facilis aut laudantium aut praesentium iusto. Ut aut voluptates et. Molestiae praesentium"| __truncated__
+#>   .. ..$ title      : chr "Nesciunt et magnam eius."
+#>   .. ..$ description: chr "Ex dolorem quis similique expedita voluptatum. Fugit molestiae et quam et totam animi dolores neque. Aut eum et"| __truncated__
 #>   .. ..$ url        : chr "https://picsum.photos/300/480"
 ```
 
@@ -246,24 +246,24 @@ str(faker_person("male"))
 #>  $ data  :List of 1
 #>   ..$ :List of 10
 #>   .. ..$ id       : int 1
-#>   .. ..$ firstname: chr "Lenny"
-#>   .. ..$ lastname : chr "Spencer"
-#>   .. ..$ email    : chr "alvah.murray@lubowitz.org"
-#>   .. ..$ phone    : chr "+13462234861"
-#>   .. ..$ birthday : chr "2002-02-06"
+#>   .. ..$ firstname: chr "Albin"
+#>   .. ..$ lastname : chr "Baumbach"
+#>   .. ..$ email    : chr "sadye15@hotmail.com"
+#>   .. ..$ phone    : chr "+13614082372"
+#>   .. ..$ birthday : chr "2001-06-01"
 #>   .. ..$ gender   : chr "male"
 #>   .. ..$ address  :List of 10
 #>   .. .. ..$ id            : int 1
-#>   .. .. ..$ street        : chr "20764 Zola Locks"
-#>   .. .. ..$ streetName    : chr "Jade Expressway"
-#>   .. .. ..$ buildingNumber: chr "5720"
-#>   .. .. ..$ city          : chr "Elizaton"
-#>   .. .. ..$ zipcode       : chr "23143"
-#>   .. .. ..$ country       : chr "Australia"
-#>   .. .. ..$ country_code  : chr "AU"
-#>   .. .. ..$ latitude      : num -51
-#>   .. .. ..$ longitude     : num 17.2
-#>   .. ..$ website  : chr "http://crona.info"
+#>   .. .. ..$ street        : chr "739 Vito Drive"
+#>   .. .. ..$ streetName    : chr "Jermaine Valley"
+#>   .. .. ..$ buildingNumber: chr "9685"
+#>   .. .. ..$ city          : chr "Elenorhaven"
+#>   .. .. ..$ zipcode       : chr "14392"
+#>   .. .. ..$ country       : chr "Equatorial Guinea"
+#>   .. .. ..$ country_code  : chr "GQ"
+#>   .. .. ..$ latitude      : num -81.5
+#>   .. .. ..$ longitude     : num -62.7
+#>   .. ..$ website  : chr "http://jakubowski.com"
 #>   .. ..$ image    : chr "http://placeimg.com/640/480/people"
 ```
 
@@ -312,13 +312,13 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
 }
 faker_person("male", quantity = 5)
 #> # A tibble: 5 × 4
-#>   firstname lastname   email                   gender
-#>   <chr>     <chr>      <chr>                   <chr> 
-#> 1 Reynold   Flatley    lzieme@langworth.com    male  
-#> 2 Bryon     Cartwright hyundt@beier.com        male  
-#> 3 Dino      West       littel.bryce@rempel.org male  
-#> 4 Valentin  Becker     wwolff@gmail.com        male  
-#> 5 Monte     Steuber    ernser.clair@gmail.com  male
+#>   firstname lastname   email                       gender
+#>   <chr>     <chr>      <chr>                       <chr> 
+#> 1 Julius    Muller     aliya.reinger@hotmail.com   male  
+#> 2 Juwan     Schowalter grimes.georgianna@gmail.com male  
+#> 3 Alexander Cronin     lysanne.turner@reichel.info male  
+#> 4 Colt      Gutkowski  wyman.judah@gmail.com       male  
+#> 5 Freeman   Lakin      ward.pearline@rice.com      male
 ```
 
 The next steps would be to export and document this function; I’ll leave

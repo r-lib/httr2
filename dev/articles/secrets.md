@@ -139,10 +139,7 @@ needed:
 There are two ways to specify an on-demand secret.
 [`secret_envvar()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
 takes the name of an environment variable and reads its value at perform
-time. This is a good place to start: environment variables are easy to
-set without typing anything into the console, and every deployment
-platform supports them. Store the value in your `.Renviron` for local
-work and in your CI system’s secret store for deployed code.
+time:
 
 ``` r
 
@@ -174,7 +171,50 @@ Avoid functions like `\() value` that just return a value you already
 have. The function captures `value` in its environment, so the secret
 will be serialized along with the request. Instead, use
 [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md),
-described next.
+described below.
+
+### Where to store secrets
+
+Environment variables are the best place to start: they’re easy to set
+without typing the secret into the console, and every deployment
+platform supports them. For local work, put them in your user-level
+`.Renviron`, which you can open with `usethis::edit_r_environ()`. For
+deployed code, use your platform’s secret store, like GitHub Actions
+secrets or Posit Connect environment variables.
+
+Be very careful with project-level `.Renviron` files. Because they live
+alongside your code, it’s easy to accidentally commit them to git,
+include them in a deployment bundle, or expose them to tools that read
+the files in your project, like AI coding assistants. If you do use one,
+make sure it’s ignored with `usethis::use_git_ignore(".Renviron")`.
+
+On your own computer, you can instead use your operating system’s
+credential store (e.g. macOS Keychain or Windows Credential Manager) via
+the [keyring](https://keyring.r-lib.org) package. The main advantage is
+that the secret never lives in a plain-text file, so it can’t leak via
+git, backups, screen sharing, or a tool that indexes your files. It’s
+not, however, a defense against malicious code: anything running as you
+can call `keyring::key_get()` just as easily as it can read your
+`.Renviron`. And the keyring is usually unavailable on CI and servers,
+so you’ll still need environment variables there.
+
+If you want to use the keyring locally while still supporting
+environment variables elsewhere, write a function that checks for an
+environment variable first, falling back to the keyring:
+
+``` r
+
+example_token <- function() {
+  token <- Sys.getenv("EXAMPLE_TOKEN")
+  if (token != "") token else keyring::key_get("EXAMPLE_TOKEN")
+}
+
+request("https://example.com") |>
+  req_auth_bearer_token(example_token)
+```
+
+Store the value once with `keyring::key_set("EXAMPLE_TOKEN")`, which
+prompts for it so that it never appears in your code or `.Rhistory`.
 
 ## Secret values
 
@@ -220,7 +260,7 @@ without making it trivially scrapable:
 ``` r
 
 obfuscate("my-super-secret-token")
-#> obfuscated("PZ9fy4-KJFIyibfRany9naKei9EMgiZn6bDgtWQKnEEqK3Asaw")
+#> obfuscated("jsUP8yQrc55u_wLC84BwC2u76D-SUSXjfYlQObSDE8et0NwgOA")
 ```
 
 You then copy and paste the
@@ -254,7 +294,7 @@ can read them.
     ``` r
 
     secret_make_key()
-    #> [1] "LRidIi85T9Mp--8R082gYg"
+    #> [1] "MXqnv_Ok0D093mAroXyayg"
     ```
 
     (Note that
@@ -281,7 +321,7 @@ can read them.
 
     secret_scrambled <- secret_encrypt("secret I need to work with an API", "YOURPACKAGE_KEY")
     secret_scrambled
-    #> [1] "1ciR57lkquulPxaS0RTcdJmWBpaveBcky12HFx7zILSSEOQIhz4HULSHf7GerYQipg"
+    #> [1] "JYO-deX3xTWLKUWj2xtYASwebTJBkQEaq6cIlj5_RUYuKm0TRaefixBJfnGGmhmnBA"
     secret_decrypt(secret_scrambled, "YOURPACKAGE_KEY")
     #> [1] "secret I need to work with an API"
     ```
