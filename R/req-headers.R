@@ -4,8 +4,11 @@
 #' `req_headers()` allows you to set the value of any header.
 #'
 #' `req_headers_redacted()` is a variation that adds "redacted" headers, which
-#' httr2 avoids printing on the console. This is good practice for
-#' authentication headers to avoid accidentally leaking them in log files.
+#' httr2 avoids printing on the console. It's equivalent to wrapping each value
+#' in [secret_value()]. Where possible, it's better to pass `req_headers()` a
+#' secret that retrieves the value when the request is performed, like
+#' [secret_envvar()], so that the credential isn't stored in the request at
+#' all. See [secret_value()] for more options.
 #'
 #' @param .req A [request].
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Name-value pairs of headers
@@ -17,7 +20,8 @@
 #'   * Use a secret (see [secret_value()]) to supply a value that is resolved
 #'     only when the request is performed. Secrets are always redacted.
 #' @param .redact A character vector of headers to redact. The Authorization
-#'   header is always redacted.
+#'   header is always redacted. It's generally better to supply the value as a
+#'   secret instead.
 #' @returns A modified HTTP [request].
 #' @export
 #' @examples
@@ -56,13 +60,21 @@
 #'   req_headers(!!!headers, HeaderThree = "three") |>
 #'   req_dry_run()
 #'
-#' # Use `req_headers_redacted()` to hide a header in the output
+#' # Use a secret to hide a header in the output. It's best to retrieve the
+#' # value when the request is performed, e.g. from an env var. (In real life,
+#' # set the env var in your .Renviron, not with Sys.setenv())
+#' Sys.setenv(HTTR2_EXAMPLE_KEY = "this-is-private")
 #' req_secret <- req |>
-#'   req_headers_redacted(Secret = "this-is-private") |>
+#'   req_headers(Secret = secret_envvar("HTTR2_EXAMPLE_KEY")) |>
 #'   req_headers(Public = "but-this-is-not")
 #'
 #' req_secret
 #' req_secret |> req_dry_run()
+#' Sys.unsetenv("HTTR2_EXAMPLE_KEY")
+#'
+#' # If you already have the value, `req_headers_redacted()` is a shortcut
+#' # for wrapping it in secret_value()
+#' req |> req_headers_redacted(Secret = "this-is-private")
 req_headers <- function(.req, ..., .redact = NULL) {
   check_request(.req)
   check_character(.redact, allow_null = TRUE)
