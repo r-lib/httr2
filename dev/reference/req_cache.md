@@ -10,6 +10,15 @@ expressly prohibited with `Cache-Control: no-store`. Typically, a
 request will still be sent to the server to check that the cached value
 is still up-to-date, but it will not need to re-download the body value.
 
+The cache stores at most one response per URL. A cached response is only
+reused if the request headers named in its `Vary` header match those of
+the current request.
+
+`req_cache()` is a private cache, which means that it stores responses
+intended for a single user (e.g. those with `Cache-Control: private`).
+This means you should not share a cache directory between users, e.g. in
+a Shiny app that makes requests with each user's credentials.
+
 To learn more about HTTP caching, I recommend the MDN article [HTTP
 caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching).
 

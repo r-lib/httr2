@@ -7,6 +7,13 @@ Etag, Last-Modified, Cache-Control), unless caching has been expressly
 prohibited with Cache-Control: no-store. Typically, a request will still
 be sent to the server to check that the cached value is still up-to-date,
 but it will not need to re-download the body value.
+The cache stores at most one response per URL. A cached response is only
+reused if the request headers named in its Vary header match those of the
+current request.
+req_cache() is a private cache, which means that it stores responses
+intended for a single user (e.g. those with Cache-Control: private).
+This means you should not share a cache directory between users,
+e.g. in a Shiny app that makes requests with each user's credentials.
 To learn more about HTTP caching, I recommend the MDN article
 HTTP caching."><meta property="og:description" content="Use req_cache() to automatically cache HTTP requests. Most API requests
 are not cacheable, but static files often are.
@@ -16,6 +23,13 @@ Etag, Last-Modified, Cache-Control), unless caching has been expressly
 prohibited with Cache-Control: no-store. Typically, a request will still
 be sent to the server to check that the cached value is still up-to-date,
 but it will not need to re-download the body value.
+The cache stores at most one response per URL. A cached response is only
+reused if the request headers named in its Vary header match those of the
+current request.
+req_cache() is a private cache, which means that it stores responses
+intended for a single user (e.g. those with Cache-Control: private).
+This means you should not share a cache directory between users,
+e.g. in a Shiny app that makes requests with each user's credentials.
 To learn more about HTTP caching, I recommend the MDN article
 HTTP caching."><meta property="og:image" content="https://httr2.r-lib.org/logo.png"><meta name="robots" content="noindex"><script src="https://cdn.jsdelivr.net/gh/posit-dev/supported-by-posit/js/badge.min.js" data-max-height="43" data-light-bg="#666f76" data-light-fg="#f9f9f9"></script><script defer data-domain="httr2.r-lib.org,all.tidyverse.org" src="https://plausible.io/js/plausible.js"></script></head><body>
     <a href="#container" class="visually-hidden-focusable">Skip to content</a>
@@ -75,6 +89,13 @@ at least one of the standard caching headers (e.g. <code>Expires</code>,
 prohibited with <code>Cache-Control: no-store</code>. Typically, a request will still
 be sent to the server to check that the cached value is still up-to-date,
 but it will not need to re-download the body value.</p>
+<p>The cache stores at most one response per URL. A cached response is only
+reused if the request headers named in its <code>Vary</code> header match those of the
+current request.</p>
+<p><code>req_cache()</code> is a private cache, which means that it stores responses
+intended for a single user (e.g. those with <code>Cache-Control: private</code>).
+This means you should not share a cache directory between users,
+e.g. in a Shiny app that makes requests with each user's credentials.</p>
 <p>To learn more about HTTP caching, I recommend the MDN article
 <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching" class="external-link">HTTP caching</a>.</p>
     </div>

@@ -44,6 +44,17 @@ resp <- req |>
 
 # The result comes back as JSON
 resp |> resp_body_json() |> str()
+#> List of 6
+#>  $ status: chr "OK"
+#>  $ code  : int 200
+#>  $ locale: chr "en_US"
+#>  $ seed  : NULL
+#>  $ total : int 1
+#>  $ data  :List of 1
+#>   ..$ :List of 3
+#>   .. ..$ title      : chr "Sapiente in optio minima ea."
+#>   .. ..$ description: chr "Rem recusandae saepe sapiente iure aut. Omnis adipisci velit nobis et aut. At animi facilis modi rerum."
+#>   .. ..$ url        : chr "https://picsum.photos/380/480"
 ```
 
 ### Errors
@@ -58,6 +69,8 @@ get an error that prevents you from further inspecting the body:
 req |>
   req_url_path_append("invalid") |>
   req_perform()
+#> Error in `req_perform()`:
+#> ! HTTP 400 Bad Request.
 ```
 
 However, you can access the last response (successful or not) with
@@ -67,6 +80,8 @@ However, you can access the last response (successful or not) with
 
 resp <- last_response()
 resp |> resp_body_json()
+#> $message
+#> [1] "Resource invalid not supported in version v1"
 ```
 
 It doesn’t look like there’s anything useful there. Sometimes useful
@@ -75,6 +90,17 @@ info is returned in the headers, so let’s check:
 ``` r
 
 resp |> resp_headers()
+#> <httr2_headers>
+#> Server: nginx
+#> Content-Type: application/json
+#> Transfer-Encoding: chunked
+#> Connection: keep-alive
+#> X-Powered-By: PHP/8.3.8
+#> Cache-Control: no-cache, private
+#> Date: Fri, 04 Dec 2026 20:15:59 GMT
+#> X-RateLimit-Limit: 60
+#> X-RateLimit-Remaining: 56
+#> Access-Control-Allow-Origin: *
 ```
 
 It doesn’t look like we’re getting any more useful information, so we
@@ -97,6 +123,11 @@ function:
 req |>
   req_user_agent("my_package_name (http://my.package.web.site)") |>
   req_dry_run()
+#> GET /api/v1 HTTP/1.1
+#> accept: */*
+#> accept-encoding: deflate, gzip, br, zstd
+#> host: fakerapi.it
+#> user-agent: my_package_name (http://my.package.web.site)
 ```
 
 ### Core request function
@@ -140,6 +171,17 @@ faker <- function(resource, ..., quantity = 1, locale = "en_US", seed = NULL) {
 }
 
 str(faker("images", width = 300))
+#> List of 6
+#>  $ status: chr "OK"
+#>  $ code  : int 200
+#>  $ locale: chr "en_US"
+#>  $ seed  : NULL
+#>  $ total : int 1
+#>  $ data  :List of 1
+#>   ..$ :List of 3
+#>   .. ..$ title      : chr "Earum pariatur est aut."
+#>   .. ..$ description: chr "Voluptate est possimus expedita labore aliquam vitae. Vel at dolores impedit tenetur quis ut non. Ipsa ut volup"| __truncated__
+#>   .. ..$ url        : chr "https://picsum.photos/300/480"
 ```
 
 I’ve made a few important choices here:
@@ -195,6 +237,34 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
   )
 }
 str(faker_person("male"))
+#> List of 6
+#>  $ status: chr "OK"
+#>  $ code  : int 200
+#>  $ locale: chr "en_US"
+#>  $ seed  : NULL
+#>  $ total : int 1
+#>  $ data  :List of 1
+#>   ..$ :List of 10
+#>   .. ..$ id       : int 1
+#>   .. ..$ firstname: chr "Kenton"
+#>   .. ..$ lastname : chr "Parisian"
+#>   .. ..$ email    : chr "aurelio04@heller.com"
+#>   .. ..$ phone    : chr "+12697838399"
+#>   .. ..$ birthday : chr "1941-02-28"
+#>   .. ..$ gender   : chr "male"
+#>   .. ..$ address  :List of 10
+#>   .. .. ..$ id            : int 1
+#>   .. .. ..$ street        : chr "235 Bins Camp Suite 145"
+#>   .. .. ..$ streetName    : chr "Gislason Road"
+#>   .. .. ..$ buildingNumber: chr "81982"
+#>   .. .. ..$ city          : chr "East Alyshaberg"
+#>   .. .. ..$ zipcode       : chr "78681-1462"
+#>   .. .. ..$ country       : chr "Mozambique"
+#>   .. .. ..$ country_code  : chr "MZ"
+#>   .. .. ..$ latitude      : num 77.5
+#>   .. .. ..$ longitude     : num -77.4
+#>   .. ..$ website  : chr "http://koelpin.info"
+#>   .. ..$ image    : chr "http://placeimg.com/640/480/people"
 ```
 
 We could make it more user friendly by checking the input types, and
@@ -241,6 +311,14 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
   )
 }
 faker_person("male", quantity = 5)
+#> # A tibble: 5 × 4
+#>   firstname lastname   email                    gender
+#>   <chr>     <chr>      <chr>                    <chr> 
+#> 1 Colin     Krajcik    domenica23@predovic.com  male  
+#> 2 Jayson    Koss       padberg.joanny@yahoo.com male  
+#> 3 Deshawn   Vandervort stokes.pietro@gmail.com  male  
+#> 4 Doyle     Kerluke    koelpin.dejon@gmail.com  male  
+#> 5 Darwin    Erdman     wfriesen@gmail.com       male
 ```
 
 The next steps would be to export and document this function; I’ll leave

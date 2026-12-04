@@ -79,6 +79,12 @@
 - [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md)
   now respects `Cache-Control: no-store` when it isn’t the first
   directive ([\#874](https://github.com/r-lib/httr2/issues/874)).
+- [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md)
+  now respects the `Vary` header, only reusing a cached response if the
+  request headers it names match. The docs now make it clear that
+  [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md) is
+  a private cache that shouldn’t be shared between users
+  ([\#870](https://github.com/r-lib/httr2/issues/870)).
 - [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md) no
   longer returns status 304 for revalidated responses.
 - Requests saved to disk and reloaded now error when performed if a

@@ -260,7 +260,7 @@ without making it trivially scrapable:
 ``` r
 
 obfuscate("my-super-secret-token")
-#> obfuscated("jdWzZXZ7obEcXR30WZzk8SiqIU9doy08Sqb7Eu-KX9I_k9k8Jg")
+#> obfuscated("NfCQAYJlawOWHUSEKxPalzA2vduvA84YKz7a6dvSoiQLPbH42g")
 ```
 
 You then copy and paste the
@@ -294,7 +294,7 @@ can read them.
     ``` r
 
     secret_make_key()
-    #> [1] "L7SZ3LslCoGktrpK4dfT2Q"
+    #> [1] "n6B2h-KXvo7dAvTOtno5Dw"
     ```
 
     (Note that
@@ -321,7 +321,7 @@ can read them.
 
     secret_scrambled <- secret_encrypt("secret I need to work with an API", "YOURPACKAGE_KEY")
     secret_scrambled
-    #> [1] "OTiBHZylV85BCNl2tlqa1eLbjZQgxfQcmH6cAVyI8BrWjCeOZLkxzuzSQ30clADzbA"
+    #> [1] "a5_mo4rl4hZnxyWjnJ-BVgYuEmWO0wDRwlvfyY1d2GZrv-CeH9c56u-zsyDApiTiqA"
     secret_decrypt(secret_scrambled, "YOURPACKAGE_KEY")
     #> [1] "secret I need to work with an API"
     ```

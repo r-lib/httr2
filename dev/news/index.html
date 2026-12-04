@@ -70,6 +70,8 @@
 <li>
 <code><a href="../reference/req_cache.html">req_cache()</a></code> now respects <code>Cache-Control: no-store</code> when it isn’t the first directive (<a href="https://github.com/r-lib/httr2/issues/874" class="external-link">#874</a>).</li>
 <li>
+<code><a href="../reference/req_cache.html">req_cache()</a></code> now respects the <code>Vary</code> header, only reusing a cached response if the request headers it names match. The docs now make it clear that <code><a href="../reference/req_cache.html">req_cache()</a></code> is a private cache that shouldn’t be shared between users (<a href="https://github.com/r-lib/httr2/issues/870" class="external-link">#870</a>).</li>
+<li>
 <code><a href="../reference/req_cache.html">req_cache()</a></code> no longer returns status 304 for revalidated responses.</li>
 <li>Requests saved to disk and reloaded now error when performed if a <code><a href="../reference/secret_value.html">secret_value()</a></code> header was dropped, instead of silently sending the request without the header; <code>req_get_headers(req, "reveal")</code> also errors for dropped values instead of silently omitting them.</li>
 <li>
