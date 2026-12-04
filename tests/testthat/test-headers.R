@@ -19,17 +19,27 @@ test_that("has nice print method", {
 })
 
 test_that("print and str redact headers", {
-  x <- new_headers(list(x = 1, y = 2), redact = "x", lifespan = current_env())
+  x <- new_headers(list(x = 1, y = 2), redact = "x")
   expect_snapshot({
     print(x)
     str(x)
   })
 })
 
+test_that("print can reveal secrets", {
+  x <- new_headers(list(x = 1, y = 2), redact = "x")
+  expect_snapshot(print(x, secrets = "reveal"))
+})
+
+test_that("print(redact =) is deprecated", {
+  x <- new_headers(list(x = 1), redact = "x")
+  expect_snapshot(. <- capture.output(print(x, redact = FALSE)))
+})
+
 test_that("subsetting is case insensitive", {
   x <- new_headers(list(x = 1))
-  expect_equal(x$X, 1)
-  expect_equal(x[["X"]], 1)
+  expect_equal(x$X, "1")
+  expect_equal(x[["X"]], "1")
   expect_equal(x["X"], new_headers(list(x = 1)))
 })
 
@@ -37,14 +47,14 @@ test_that("new_headers checks inputs", {
   expect_snapshot(error = TRUE, {
     new_headers(1)
     new_headers(list(1))
-    new_headers(list(x = mean))
+    new_headers(list(x = mtcars))
   })
 })
 
-test_that("can flatten repeated inputs", {
-  expect_equal(headers_flatten(list()), list())
-  expect_equal(headers_flatten(list(x = 1)), list(x = "1"))
-  expect_equal(headers_flatten(list(x = 1:2)), list(x = "1,2"))
+test_that("new_headers collapses repeated inputs", {
+  expect_equal(headers_flatten(new_headers(list())), list())
+  expect_equal(headers_flatten(new_headers(list(x = 1))), list(x = "1"))
+  expect_equal(headers_flatten(new_headers(list(x = 1:2))), list(x = "1,2"))
 })
 
 # redaction -------------------------------------------------------------------
@@ -54,17 +64,16 @@ test_that("redacted values can't be serialized", {
 
   headers <- new_headers(
     list(a = "x", b = "y"),
-    redact = "a",
-    lifespan = current_env()
+    redact = "a"
   )
   saveRDS(headers, path)
 
   loaded <- readRDS(path)
   expect_equal(headers_flatten(loaded), list(a = redacted_sentinel(), b = "y"))
-  expect_equal(headers_flatten(loaded, FALSE), list(b = "y"))
+  expect_snapshot(error = TRUE, headers_flatten(loaded, FALSE))
 })
 
-test_that("serialized redacted value doesn't cause curl errors", {
+test_that("serialized redacted value errors on perform", {
   path <- withr::local_tempfile()
 
   req <- request_test()
@@ -72,18 +81,18 @@ test_that("serialized redacted value doesn't cause curl errors", {
   saveRDS(req, path)
 
   req <- readRDS(path)
-  expect_no_error(req_perform(req))
+  expect_snapshot(error = TRUE, req_perform(req))
 })
 
 test_that("can unredacted values", {
-  x <- new_headers(list(x = "x"), redact = "x", lifespan = current_env())
+  x <- new_headers(list(x = "x"), redact = "x")
   expect_equal(headers_flatten(x, redact = TRUE), list(x = redacted_sentinel()))
   expect_equal(headers_flatten(x, redact = FALSE), list(x = "x"))
 })
 
 test_that("headers can't get double redacted", {
-  x1 <- new_headers(list(x = "x"), redact = "x", lifespan = current_env())
-  x2 <- new_headers(x1, redact = "x", lifespan = current_env())
+  x1 <- new_headers(list(x = "x"), redact = "x")
+  x2 <- new_headers(x1, redact = "x")
 
   expect_equal(headers_flatten(x2, FALSE), list(x = "x"))
 })
@@ -91,8 +100,7 @@ test_that("headers can't get double redacted", {
 test_that("redaction is case-insensitive", {
   headers <- new_headers(
     list("AUTHORIZATION" = "SECRET"),
-    redact = "authorization",
-    lifespan = current_env()
+    redact = "authorization"
   )
   redacted <- headers_flatten(headers)
   expect_named(redacted, "AUTHORIZATION")

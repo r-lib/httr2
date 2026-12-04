@@ -21,9 +21,14 @@ test_that("print method obfuscates Authorization header unless requested", {
   output <- capture.output(print(req))
   expect_false(any(grepl("SECRET", output, fixed = TRUE)))
 
-  output <- capture.output(print(req, redact_headers = FALSE))
+  output <- capture.output(print(req, secrets = "reveal"))
   expect_true(any(grepl("Authorization: \"Basic", output, fixed = TRUE)))
   expect_false(any(grepl("REDACTED", output, fixed = TRUE)))
+})
+
+test_that("print(redact_headers =) is deprecated", {
+  req <- request("https://example.com")
+  expect_snapshot(. <- capture.output(print(req, redact_headers = FALSE)))
 })
 
 test_that("check_request() gives useful error", {

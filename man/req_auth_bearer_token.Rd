@@ -9,7 +9,8 @@ req_auth_bearer_token(req, token)
 \arguments{
 \item{req}{A httr2 \link{request} object.}
 
-\item{token}{A bearer token.}
+\item{token}{A bearer token. Can be a string or a secret
+(see \code{\link[=secret_value]{secret_value()}}).}
 }
 \value{
 A modified HTTP \link{request}.
@@ -26,8 +27,8 @@ req <- request("http://example.com") |> req_auth_bearer_token("sdaljsdf093lkfs")
 req
 
 # httr2 does its best to redact the Authorization header so that you don't
-# accidentally reveal confidential data. Use `redact_headers` to reveal it:
-print(req, redact_headers = FALSE)
+# accidentally reveal confidential data. Use `secrets` to reveal it:
+print(req, secrets = "reveal")
 }
 \seealso{
 See \href{https://datatracker.ietf.org/doc/html/rfc6750}{RFC 6750} for more details about bearer token usage

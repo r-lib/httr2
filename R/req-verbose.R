@@ -17,9 +17,14 @@
 #'   each "chunk".
 #' @param info Show informational text from curl? This is mainly useful
 #'   for debugging https and auth problems, so is disabled by default.
-#' @param redact_headers Redact confidential data in the headers? Currently
-#'   redacts the contents of the Authorization header to prevent you from
-#'   accidentally leaking credentials when debugging/reprexing.
+#' @param secrets What to do with [secrets][secret_value()] in headers and the
+#'   request body?
+#'   * `"redact"` (the default) replaces them with `<REDACTED>`. Secret values
+#'     in the request body are matched in their raw, URL-encoded, and
+#'     JSON-escaped forms, so the rest of the body is shown exactly as sent.
+#'   * `"reveal"` shows their values.
+#' @param redact_headers `r lifecycle::badge("deprecated")` Use `secrets`
+#'   instead.
 #' @seealso [req_perform()] which exposes a limited subset of these options
 #'   through the `verbosity` argument and [with_verbosity()] which allows you
 #'   to control the verbosity of requests deeper within the call stack.
@@ -42,16 +47,33 @@ req_verbose <- function(
   body_req = FALSE,
   body_resp = FALSE,
   info = FALSE,
-  redact_headers = TRUE
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated()
 ) {
   check_request(req)
+  if (lifecycle::is_present(redact_headers)) {
+    lifecycle::deprecate_warn(
+      "1.4.0",
+      "req_verbose(redact_headers)",
+      "req_verbose(secrets)"
+    )
+    secrets <- if (redact_headers) "redact" else "reveal"
+  }
+  secrets <- arg_match(secrets)
 
   # force all arguments
-  list(header_req, header_resp, body_req, body_resp, info, redact_headers)
+  list(header_req, header_resp, body_req, body_resp, info, secrets)
+
+  body_redactor <- NULL
 
   debug <- function(type, msg) {
     # Set in req_prepare()
     headers <- req$state$headers
+
+    # Any other event means the request body has been fully sent
+    if (type != 4 && !is.null(body_redactor)) {
+      body_redactor$flush(body_content_type(req, headers))
+    }
 
     if (info && type == 0) {
       verbose_info("*  ", msg)
@@ -59,11 +81,20 @@ req_verbose <- function(
       verbose_header("<- ", msg)
     } else if (header_req && type == 2) {
       to_redact <- which_redacted(headers)
-      verbose_header("-> ", msg, redact_headers, to_redact = to_redact)
+      verbose_header("-> ", msg, secrets == "redact", to_redact = to_redact)
     } else if (body_resp && type == 3) {
       # handled in handle_resp()
     } else if (body_req && type == 4) {
-      verbose_body(">> ", msg, headers$`content-type`)
+      if (secrets == "redact" && has_secrets(req$body$data)) {
+        # Buffer the body and print it redacted once fully sent, so that
+        # secrets split across chunks are still found
+        if (is.null(body_redactor)) {
+          body_redactor <<- new_body_redactor(req$body$data)
+        }
+        body_redactor$add(msg)
+      } else {
+        verbose_body(">> ", msg, headers$`content-type`)
+      }
     }
   }
   req <- req_options(req, debugfunction = debug, verbose = TRUE)
@@ -86,7 +117,7 @@ verbose_header <- function(prefix, x, redact = TRUE, to_redact = NULL) {
 
   for (line in lines) {
     if (grepl("^[-a-zA-z0-9]+:", line)) {
-      headers <- as_headers(line, to_redact, lifespan = current_env())
+      headers <- as_headers(line, to_redact)
       header <- headers_flatten(headers, redact)
       cli::cat_line(
         prefix,
@@ -107,6 +138,80 @@ verbose_body <- function(prefix, x, content_type) {
     prefix = prefix,
     pretty_json = getOption("httr2_pretty_json", TRUE)
   )
+}
+
+# curl sets the Content-Type for form and multipart bodies implicitly, so
+# it's not always present in the request headers
+body_content_type <- function(req, headers) {
+  headers$`content-type` %||%
+    req$body$content_type %||%
+    switch(
+      req_get_body_type(req),
+      form = "application/x-www-form-urlencoded",
+      multipart = "multipart/form-data",
+    )
+}
+
+new_body_redactor <- function(data) {
+  needles <- body_secret_needles(data)
+  buffer <- raw()
+
+  list(
+    add = function(msg) {
+      buffer <<- c(buffer, msg)
+    },
+    flush = function(content_type) {
+      if (length(buffer) == 0) {
+        return()
+      }
+      redacted <- redact_secrets(buffer, needles)
+      if (is.null(redacted)) {
+        # Binary body that can't be searched; suppress it entirely
+        cli::cat_line(">> ", "<body redacted because it contains secrets>")
+      } else {
+        verbose_body(">> ", redacted, content_type)
+      }
+      buffer <<- raw()
+    }
+  )
+}
+
+redact_secrets <- function(x, needles) {
+  x <- tryCatch(rawToChar(x), error = function(e) NULL)
+  if (is.null(x)) {
+    return(NULL)
+  }
+  for (needle in needles) {
+    x <- gsub(needle, "<REDACTED>", x, fixed = TRUE, useBytes = TRUE)
+  }
+  charToRaw(x)
+}
+
+# The forms a secret can take on the wire: raw, URL-encoded (form bodies),
+# and JSON-escaped (JSON bodies)
+secret_encodings <- function(value) {
+  json <- as.character(jsonlite::toJSON(value, auto_unbox = TRUE))
+  json <- substr(json, 2, nchar(json) - 1) # strip surrounding quotes
+  c(value, curl::curl_escape(value), json)
+}
+
+body_secret_values <- function(data) {
+  if (is_secret(data)) {
+    secret_reveal(data)
+  } else if (is.list(data)) {
+    unlist(lapply(data, body_secret_values), use.names = FALSE)
+  }
+}
+
+body_secret_needles <- function(data) {
+  values <- body_secret_values(data)
+  values <- values[nzchar(values)]
+  needles <- unique(enc2utf8(unlist(
+    lapply(values, secret_encodings),
+    use.names = FALSE
+  )))
+  # Redact longer needles first so they win over nested shorter ones
+  needles[order(-nchar(needles, type = "bytes"))]
 }
 
 # Testing helpers -------------------------------------------------------------

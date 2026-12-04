@@ -369,3 +369,12 @@ check_repeated_interrupt <- function() {
   }
   the$last_interrupt <- as.double(Sys.time())
 }
+
+# Set onLoad
+.str_legacy <- NULL
+str_leading_space <- function(nest.lev) {
+  # R 4.7.0 and later supply the separator when calling nested str() methods
+  if (nest.lev > 0 && .str_legacy) {
+    cat(" ")
+  }
+}

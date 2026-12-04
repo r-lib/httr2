@@ -1,16 +1,6 @@
-as_headers <- function(
-  x,
-  redact = character(),
-  lifespan,
-  error_call = caller_env()
-) {
+as_headers <- function(x, redact = character(), error_call = caller_env()) {
   if (is.list(x)) {
-    new_headers(
-      x,
-      redact = redact,
-      lifespan = lifespan,
-      error_call = error_call
-    )
+    new_headers(x, redact = redact, error_call = error_call)
   } else if (is.character(x) || is.raw(x)) {
     parsed <- curl::parse_headers(x)
     valid <- parsed[grepl(":", parsed, fixed = TRUE)]
@@ -20,7 +10,6 @@ as_headers <- function(
     new_headers(
       as.list(headers),
       redact = redact,
-      lifespan = lifespan,
       error_call = error_call
     )
   } else {
@@ -31,12 +20,7 @@ as_headers <- function(
   }
 }
 
-new_headers <- function(
-  x,
-  redact = character(),
-  lifespan,
-  error_call = caller_env()
-) {
+new_headers <- function(x, redact = character(), error_call = caller_env()) {
   if (!is_list(x)) {
     cli::cli_abort("{.arg x} must be a list.", call = error_call)
   }
@@ -44,10 +28,10 @@ new_headers <- function(
     cli::cli_abort("All elements of {.arg x} must be named.", call = error_call)
   }
   for (i in seq_along(x)) {
-    if (!is.atomic(x[[i]]) && !is_weakref(x[[i]])) {
+    if (!is.atomic(x[[i]]) && !is_secret(x[[i]])) {
       cli::cli_abort(
         c(
-          "Each element of {.arg x} must be an atomic vector or a weakref.",
+          "Each element of {.arg x} must be an atomic vector or a secret.",
           i = "{.arg x[[{i}]]} is {obj_type_friendly(x[[i]])}."
         ),
         call = error_call
@@ -55,16 +39,36 @@ new_headers <- function(
     }
   }
 
+  # Collapse repeated headers into a single comma-separated string
+  # https://datatracker.ietf.org/doc/html/rfc7230#section-3.2.2
+  collapse <- map_lgl(x, is.atomic) & !is_redacted(x)
+  x[collapse] <- lapply(x[collapse], paste, collapse = ",")
+
   needs_redact <- !is_redacted(x) & (tolower(names(x)) %in% tolower(redact))
-  x[needs_redact] <- lapply(x[needs_redact], \(x) new_weakref(lifespan, x))
+  x[needs_redact] <- lapply(x[needs_redact], secret_value)
 
   structure(x, class = "httr2_headers")
 }
 
 #' @export
-print.httr2_headers <- function(x, ..., redact = TRUE) {
+print.httr2_headers <- function(
+  x,
+  ...,
+  secrets = c("redact", "reveal"),
+  redact = deprecated()
+) {
+  if (lifecycle::is_present(redact)) {
+    lifecycle::deprecate_warn(
+      "1.4.0",
+      "print.httr2_headers(redact)",
+      "print.httr2_headers(secrets)"
+    )
+    secrets <- if (redact) "redact" else "reveal"
+  }
+  secrets <- arg_match(secrets)
+
   cli::cat_line(cli::format_inline("{.cls {class(x)}}"))
-  show_headers(x, redact = redact)
+  show_headers(x, redact = secrets == "redact")
   invisible(x)
 }
 
@@ -107,37 +111,25 @@ str.httr2_headers <- function(object, ..., nest.lev = 0, no.list = FALSE) {
 }
 
 is_redacted <- function(x) {
-  map_lgl(x, is_weakref)
+  map_lgl(x, is_secret)
 }
-is_redacted_empty <- function(x) {
-  map_lgl(x, \(x) is_weakref(x) && is.null(wref_value(x)))
-}
-
 which_redacted <- function(x) {
   names(x)[is_redacted(x)]
 }
 
-# Flatten headers object into a list suitable either for display (if redacted)
-# or passing to curl (if not redacted).
+# Resolve secrets in a headers object (whose other values are already flat
+# strings, see `new_headers()`) into a list suitable either for display (if
+# redacted) or passing to curl (if not redacted).
 headers_flatten <- function(x, redact = TRUE) {
   is_redacted <- is_redacted(x)
-
-  out <- vector("list", length(x))
-  names(out) <- names(x)
-
-  # https://datatracker.ietf.org/doc/html/rfc7230#section-3.2.2
-  out[!is_redacted] <- lapply(x[!is_redacted], paste, collapse = ",")
+  out <- unclass(x)
 
   if (redact) {
-    out[is_redacted] <- list(redacted_sentinel())
-  } else {
-    out[is_redacted] <- lapply(x[is_redacted], wref_value)
-    # also need to ensure redacted values are simple strings
-    out[is_redacted] <- lapply(out[is_redacted], function(x) {
-      if (!is.null(x)) paste(x, collapse = ",")
+    out[is_redacted] <- lapply(x[is_redacted], function(x) {
+      redacted_sentinel(secret_format(x))
     })
-    # need to strip serialized weakrefs that now yield NULL
-    out <- compact(out)
+  } else {
+    out[is_redacted] <- lapply(x[is_redacted], \(x) secret_reveal(x))
   }
 
   out

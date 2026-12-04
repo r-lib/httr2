@@ -43,6 +43,15 @@
       * A: "1,2,3"
       Body: empty
 
+# print(redact_headers =) is deprecated
+
+    Code
+      . <- capture.output(print(req, redact_headers = FALSE))
+    Condition
+      Warning:
+      The `redact_headers` argument of `print.httr2_request()` is deprecated as of httr2 1.4.0.
+      i Please use the `secrets` argument instead.
+
 # check_request() gives useful error
 
     Code

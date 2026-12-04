@@ -40,7 +40,8 @@ with \code{\link[=req_headers]{req_headers()}}.}
 
 \item{path}{Path to file to upload.}
 
-\item{data}{Data to include in body.}
+\item{data}{Data to include in body. Elements can be secrets; see the
+secrets section below.}
 
 \item{auto_unbox}{Should length-1 vectors be automatically "unboxed" to
 JSON scalars?}
@@ -54,12 +55,12 @@ or an empty list (\code{"list"}).}
 data in the body.
 \itemize{
 \item For \code{req_body_form()}, the values must be strings (or things easily
-coerced to strings). Vectors are converted to strings using the
-value of \code{.multi}.
-\item For \code{req_body_multipart()} the values must be strings or objects
-produced by \code{\link[curl:form_file]{curl::form_file()}}/\code{\link[curl:form_data]{curl::form_data()}}.
+coerced to strings) or secrets. Vectors are converted to strings using
+the value of \code{.multi}.
+\item For \code{req_body_multipart()} the values must be strings, secrets, or
+objects produced by \code{\link[curl:form_file]{curl::form_file()}}/\code{\link[curl:form_data]{curl::form_data()}}.
 \item For \code{req_body_json_modify()}, any simple data made from atomic vectors
-and lists.
+and lists, including secrets.
 }
 
 \code{req_body_json()} uses this argument differently; it takes additional
@@ -92,6 +93,16 @@ can later be modified with \code{req_body_json_modify()}.
 
 Adding a body to a request will automatically switch the method to POST.
 }
+\section{Secrets}{
+
+\code{req_body_json()}, \code{req_body_json_modify()}, \code{req_body_form()}, and
+\code{req_body_multipart()} accept secrets (see \code{\link[=secret_value]{secret_value()}}) in the body
+data; for \code{req_body_json()} they can appear at any depth of the list.
+Secrets are resolved only when the request is performed and are redacted
+everywhere the request is displayed. Secrets can't be used in raw, string,
+or file bodies.
+}
+
 \examples{
 req <- request(example_url()) |>
   req_url_path("/post")
@@ -123,5 +134,15 @@ req |>
 # with multipart encoding
 req |>
   req_body_multipart(a = curl::form_file(path), b = "some data") |>
+  req_dry_run()
+
+# Secrets are resolved when the request is performed and are redacted
+# everywhere the request is displayed:
+password <- secret_envvar("PASSWORD")
+req |>
+  req_body_form(user = "hadley", password = password) |>
+  req_dry_run()
+req |>
+  req_body_json(list(user = "hadley", password = password)) |>
   req_dry_run()
 }

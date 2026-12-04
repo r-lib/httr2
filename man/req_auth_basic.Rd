@@ -14,7 +14,7 @@ req_auth_basic(req, username, password = NULL)
 \item{password}{Password. You should avoid entering the password directly
 when calling this function as it will be captured by \code{.Rhistory}. Instead,
 leave it unset and the default behaviour will prompt you for it
-interactively.}
+interactively. Can also be a secret (see \code{\link[=secret_value]{secret_value()}}).}
 }
 \value{
 A modified HTTP \link{request}.
@@ -29,9 +29,9 @@ req
 req |> req_dry_run()
 
 # httr2 does its best to redact the Authorization header so that you don't
-# accidentally reveal confidential data. Use `redact_headers` to reveal it:
-print(req, redact_headers = FALSE)
-req |> req_dry_run(redact_headers = FALSE)
+# accidentally reveal confidential data. Use `secrets` to reveal it:
+print(req, secrets = "reveal")
+req |> req_dry_run(secrets = "reveal")
 
 # We do this because the authorization header is not encrypted and the
 # so password can easily be discovered:

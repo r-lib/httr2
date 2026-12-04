@@ -1,12 +1,21 @@
 # httr2 (development version)
 
 * Sending a large JSON body is faster: preparing the body no longer re-validates its options for every element of the body (#925).
+* `httr2_translate()` and `req_get_body()` argument `obfuscated` is deprecated in favour of `secrets` (#917).
+* `httr2_translate()` and `req_dry_run()` no longer retrieve header or body secrets when redacting them, so previewing a request doesn't prompt for credentials or fail in a session that lacks them.
+* `req_get_headers()` argument `redacted` is deprecated in favour of `secrets`, and its `"drop"` value is deprecated in favour of `"remove"`, so that all secret-handling arguments use the same values (#917).
+* `req_url_query()`, `url_modify_query()`, and `req_cookies_set()` now error for `obfuscated()` values, which previously sent the ciphertext (#909).
+* New `secret_value()` and `secret_envvar()` create secrets: credentials that httr2 resolves only when the request is performed and redacts everywhere it displays them (#917). Secrets (including `obfuscated()` values and zero-argument functions) now work in `req_headers()`, `req_auth_basic()`, `req_auth_bearer_token()`, `req_auth_aws_v4()`, `oauth_client()`, and bodies; an `obfuscated()` header value is no longer sent as ciphertext.
 * OAuth token cache keys now include the flow parameters that affect the resulting token (e.g. `scope` and, for `req_oauth_token_exchange()`, the subject token and other exchange parameters), so a token cached for one set of parameters is no longer reused for another (#906).
 * `oauth_client_req_auth_body()` now leaves obfuscated client secrets obfuscated in the request object, so the plaintext secret is no longer revealed by `httr2_translate()`, `req_get_body()`, `str()`, or `last_request()`; it is only unobfuscated when the body is rendered at send time (#908).
 * The on-disk OAuth token cache (used by `req_oauth_*(cache_disk = TRUE)`) now creates its directories with mode `700` and token files with mode `600` so that cached tokens are not readable by other users on the same machine.
+* `print()` methods for requests and headers gain a `secrets` argument (like `req_dry_run()`); their `redact_headers` and `redact` arguments are deprecated in favour of it (#917).
 * `req_cache()` no longer saves the request (which might contain secrets like passwords) alongside the cached response, and now creates the cache directory with mode `700` and cached files with mode `600` so they are not readable by other users on the same machine.
 * `req_cache()` now respects `Cache-Control: no-store` when it isn't the first directive (#874).
 * `req_cache()` no longer returns status 304 for revalidated responses.
+* Requests saved to disk and reloaded now error when performed if a `secret_value()` header was dropped, instead of silently sending the request without the header; `req_get_headers(req, "reveal")` also errors for dropped values instead of silently omitting them.
+* `req_dry_run()` argument `redact_headers` is deprecated in favour of `secrets` (#917).
+* `req_dry_run()` now redacts secrets in the request body, matching its treatment of secret headers (#917).
 * `req_dry_run()` now shows the URL's query string in the printed request line and returns it in the `query` element of its result; previously both omitted it (@wikisqueaks, #868).
 * `req_dry_run()` once again redacts credentials added by `req_oauth_*()` and `req_auth_aws_v4()`.
 * `req_error()` and `req_retry()` now name the callback in arity errors.
@@ -18,6 +27,7 @@
 * `req_url_query()` and `url_modify_query()` now preserve existing query values, including unescaped values supplied with `I()`, when modifying other parameters (#837).
 * `resp_body_multipart()` parses a multipart response body (e.g. `multipart/byteranges`) into a list of responses, one per part (@LTLA, #903).
 * `req_url_query()` and friends no longer round numeric query parameters to 7 significant digits (now up to 15), and format each value of a multi-value parameter individually so `c(1.5, 2)` becomes `1.5,2` rather than `1.5,2.0`.
+* `req_verbose()` gains a `secrets` argument (like `req_dry_run()`); by default, secret values in the request body are replaced with `<REDACTED>` (matched in their raw, URL-encoded, and JSON-escaped forms), so `req_perform(verbosity = 2)` and `verbosity = 3` no longer print body secrets in plaintext. Use `secrets = "reveal"` to display the actual values. `redact_headers` is deprecated in favour of `secrets`.
 * `resp_body_raw()` and friends now read large bodies from `req_perform_connection()` in linear rather than quadratic time (@ptweezy, #901).
 * `resp_check_content_type()` and `resp_body_*()` now show the "Override check with `check_type = FALSE`" hint in content type errors (#904).
 * `resp_check_content_type()` now treats media types as case insensitive, as required by RFC 9110, so `resp_body_json()` no longer errors on a response with `Content-Type: Application/JSON` (@dylanpulver, #871).
