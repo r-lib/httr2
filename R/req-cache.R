@@ -183,11 +183,11 @@ cache_req_headers <- function(req, sign = FALSE) {
 
 # Names of the request headers that the response depends on
 resp_cache_vary <- function(resp) {
-  vary <- resp_header(resp, "Vary")
-  if (is.null(vary)) {
+  vary <- resp_headers(resp, "^Vary$")
+  if (length(vary) == 0) {
     return(character())
   }
-  names <- strsplit(vary, ",")[[1]]
+  names <- unlist(strsplit(as.character(vary), ",", fixed = TRUE))
   names <- tolower(trimws(names))
   sort(unique(names[names != ""]))
 }

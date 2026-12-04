@@ -284,6 +284,21 @@ test_that("cached response only used if Vary headers match (#870)", {
   expect_equal(cache_get(req_headers(req, X = "1")), resp)
 })
 
+test_that("cache matches all Vary field lines", {
+  req <- request("http://example.com") |>
+    req_cache(withr::local_tempdir()) |>
+    req_headers(Accept = "text/plain", `Accept-Language` = "en")
+  resp <- response(
+    200,
+    headers = c("Etag: ABC", "Vary: Accept", "vary: Accept-Language")
+  )
+  cache_set(req, resp)
+
+  expect_equal(cache_get(req), resp)
+  expect_null(cache_get(req_headers(req, Accept = "text/html")))
+  expect_null(cache_get(req_headers(req, `Accept-Language` = "fr")))
+})
+
 test_that("can vary by Authorization (#870)", {
   req <- request("http://example.com") |> req_cache(tempfile())
   req_a <- req_auth_bearer_token(req, "a")
