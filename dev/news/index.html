@@ -117,6 +117,8 @@
 <li>
 <code><a href="../reference/resp_stream_raw.html">resp_stream_aws()</a></code> now verifies the prelude and message CRCs of each event, erroring on corrupted messages (<a href="https://github.com/r-lib/httr2/issues/907" class="external-link">#907</a>).</li>
 <li>
+<code><a href="../reference/secrets.html">secret_decrypt()</a></code> and <code><a href="../reference/secrets.html">secret_read_rds()</a></code> now throw an informative error when decryption fails, which usually means you’ve used the wrong key (<a href="https://github.com/r-lib/httr2/issues/238" class="external-link">#238</a>).</li>
+<li>
 <code><a href="../reference/secrets.html">secret_decrypt_file()</a></code> now makes the decrypted file read-only, as intended.</li>
 <li>
 <code><a href="https://rdrr.io/r/utils/str.html" class="external-link">str()</a></code> methods for headers, obfuscated strings, and redacted values no longer produce doubled spaces when nested on R 4.7.0 and later, and no longer add a leading space at the top level.</li>

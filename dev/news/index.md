@@ -178,6 +178,12 @@
   now verifies the prelude and message CRCs of each event, erroring on
   corrupted messages
   ([\#907](https://github.com/r-lib/httr2/issues/907)).
+- [`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
+  and
+  [`secret_read_rds()`](https://httr2.r-lib.org/dev/reference/secrets.md)
+  now throw an informative error when decryption fails, which usually
+  means you’ve used the wrong key
+  ([\#238](https://github.com/r-lib/httr2/issues/238)).
 - [`secret_decrypt_file()`](https://httr2.r-lib.org/dev/reference/secrets.md)
   now makes the decrypted file read-only, as intended.
 - [`str()`](https://rdrr.io/r/utils/str.html) methods for headers,
