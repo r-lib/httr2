@@ -58,6 +58,32 @@ test_that("can sign with secret credentials", {
   )
 })
 
+test_that("signs the body bytes that are sent", {
+  captured <- NULL
+  local_mocked_bindings(
+    aws_v4_signature = function(...) {
+      captured <<- list2(...)
+      list(Authorization = "")
+    }
+  )
+
+  n <- 0
+  token <- function() {
+    n <<- n + 1
+    paste0("token", n)
+  }
+  req <- request("https://example.com") |>
+    req_body_json(list(token = token)) |>
+    req_auth_aws_v4("AKIAIOSFODNN7EXAMPLE", "secret")
+  req <- req |> req_prepare() |> auth_sign()
+
+  expect_equal(n, 1)
+  expect_equal(
+    captured$body_sha256,
+    as.character(openssl::sha256(req$options$postfields))
+  )
+})
+
 test_that("can correctly sign a request with live credentials", {
   skip_if_not(has_paws_credentials())
   creds <- paws.common::locate_credentials()
