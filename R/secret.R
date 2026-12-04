@@ -12,6 +12,17 @@ secret_freeze <- function(x) {
   }
 }
 
+# Replace every header and body secret with a redacted placeholder, so a
+# request can be previewed without calling any credential provider. Headers
+# stay secrets so they remain marked as redacted.
+req_secrets_redact <- function(req) {
+  req$headers[] <- lapply(req$headers, function(x) {
+    if (is_secret(x)) secret_value(secret_format(x)) else x
+  })
+  req$body$data <- req_get_body(req, "redact")
+  req
+}
+
 # Does `x` contain any secrets, at any depth?
 has_secrets <- function(x) {
   if (is_secret(x)) {

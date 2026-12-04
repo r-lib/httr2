@@ -231,6 +231,18 @@ test_that("httr2_translate() signs AWS requests", {
   expect_match(command, "--header 'x-amz-date: [0-9]{8}T[0-9]{6}Z'")
 })
 
+test_that("redacted translation doesn't call credential providers", {
+  local_mocked_user_agent()
+  boom <- function() cli::cli_abort("Provider called.")
+
+  expect_snapshot({
+    request("https://example.com") |>
+      req_headers(Token = boom) |>
+      req_body_json(list(x = boom)) |>
+      httr2_translate()
+  })
+})
+
 test_that("httr2_translate() errors for raw bodies", {
   req <- request("https://hb.cran.dev/post") |>
     req_body_raw(as.raw(c(0x00, 0x68, 0x69, 0xff)))

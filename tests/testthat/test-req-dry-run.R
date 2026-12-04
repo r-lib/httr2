@@ -66,6 +66,15 @@ test_that("headers added when signing are redacted", {
   expect_equal(out$headers$`x-amz-security-token`, redacted_sentinel())
 })
 
+test_that("redacted dry run doesn't call credential providers", {
+  boom <- function() cli::cli_abort("Provider called.")
+
+  req <- request("http://example.com") |>
+    req_headers(Token = boom) |>
+    req_body_json(list(x = boom))
+  expect_snapshot(req_dry_run(req))
+})
+
 test_that("doen't add space to urls (#567)", {
   req <- request("https://example.com/test:1:2")
   expect_output(req_dry_run(req), "test:1:2")

@@ -2,6 +2,7 @@
 
 * Sending a large JSON body is faster: preparing the body no longer re-validates its options for every element of the body (#925).
 * `httr2_translate()` and `req_get_body()` argument `obfuscated` is deprecated in favour of `secrets` (#917).
+* `httr2_translate()` and `req_dry_run()` no longer retrieve header or body secrets when redacting them, so previewing a request doesn't prompt for credentials or fail in a session that lacks them.
 * `req_get_headers()` argument `redacted` is deprecated in favour of `secrets`, and its `"drop"` value is deprecated in favour of `"remove"`, so that all secret-handling arguments use the same values (#917).
 * `req_url_query()`, `url_modify_query()`, and `req_cookies_set()` now error for `obfuscated()` values, which previously sent the ciphertext (#909).
 * New `secret_value()` and `secret_envvar()` create secrets: credentials that httr2 resolves only when the request is performed and redacts everywhere it displays them (#917). Secrets (including `obfuscated()` values and zero-argument functions) now work in `req_headers()`, `req_auth_basic()`, `req_auth_bearer_token()`, `req_auth_aws_v4()`, `oauth_client()`, and bodies; an `obfuscated()` header value is no longer sent as ciphertext.

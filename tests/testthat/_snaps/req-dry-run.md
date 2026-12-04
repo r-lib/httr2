@@ -109,6 +109,20 @@
       
       user=hadley&password=fake-password
 
+# redacted dry run doesn't call credential providers
+
+    Code
+      req_dry_run(req)
+    Output
+      POST / HTTP/1.1
+      accept: */*
+      content-type: application/json
+      token: <REDACTED>
+      
+      {
+        "x": "<REDACTED (on-demand)>"
+      }
+
 # query strings are shown (#868)
 
     Code

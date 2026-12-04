@@ -39,6 +39,9 @@ httr2_translate <- function(
   }
   secrets <- arg_match(secrets)
 
+  if (secrets == "redact") {
+    req <- req_secrets_redact(req)
+  }
   req <- req_prepare(req)
   req <- auth_sign(req)
 

@@ -214,6 +214,19 @@
       The `obfuscated` argument of `httr2_translate()` is deprecated as of httr2 1.4.0.
       i Please use the `secrets` argument instead.
 
+# redacted translation doesn't call credential providers
+
+    Code
+      httr2_translate(req_body_json(req_headers(request("https://example.com"),
+      Token = boom), list(x = boom)))
+    Output
+      curl https://example.com \
+        --header 'Token: <REDACTED>' \
+        --header 'Content-Type: application/json' \
+        --location \
+        --user-agent httr2 \
+        --data '{"x":"<REDACTED (on-demand)>"}'
+
 # httr2_translate() errors for raw bodies
 
     Code

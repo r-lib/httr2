@@ -75,7 +75,7 @@ req_dry_run <- function(
   }
 
   if (secrets == "redact") {
-    req$body$data <- secrets_resolve(req$body$data, "redact")
+    req <- req_secrets_redact(req)
   }
 
   req <- req_prepare(req)
