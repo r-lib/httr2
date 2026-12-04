@@ -22,8 +22,8 @@
 #' @returns `obfuscate()` prints the `obfuscated()` call to include in your
 #'   code. `obfuscated()` returns an S3 class marking the string as obfuscated
 #'   so it can be unobfuscated when needed.
-#' @seealso [Managing secrets](https://httr2.r-lib.org/articles/secrets.html)
-#'   for other (generally better) ways to manage secrets.
+#' @seealso `vignette("secrets")` for other (generally better) ways to manage
+#'   secrets.
 #' @export
 #' @examples
 #' obfuscate("good morning")

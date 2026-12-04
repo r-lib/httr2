@@ -41,8 +41,8 @@
 #'     env vars. Make sure to carefully inspect the test output to check that
 #'     the skips have actually gone away.
 #'
-#' @seealso [Managing secrets](https://httr2.r-lib.org/articles/secrets.html)
-#'   for a full overview of how httr2 helps you keep credentials safe.
+#' @seealso `vignette("secrets")` for a full overview of how httr2 helps you
+#'   keep credentials safe.
 #' @name secrets
 #' @returns
 #' * `secret_decrypt()` and `secret_encrypt()` return strings.

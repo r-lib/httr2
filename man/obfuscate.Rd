@@ -45,6 +45,6 @@ obfuscate("good morning")
 obfuscate("good morning")
 }
 \seealso{
-\href{https://httr2.r-lib.org/articles/secrets.html}{Managing secrets}
-for other (generally better) ways to manage secrets.
+\code{vignette("secrets")} for other (generally better) ways to manage
+secrets.
 }

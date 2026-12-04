@@ -52,6 +52,5 @@ request("http://example.com") |>
 Sys.unsetenv("HTTR2_EXAMPLE_TOKEN")
 }
 \seealso{
-\href{https://httr2.r-lib.org/articles/secrets.html}{Managing secrets}
-for a full overview of working with secrets.
+\code{vignette("secrets")} for a full overview of working with secrets.
 }

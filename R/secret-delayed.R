@@ -30,8 +30,7 @@
 #'
 #' @param x A string to store.
 #' @param name The name of an environment variable.
-#' @seealso [Managing secrets](https://httr2.r-lib.org/articles/secrets.html)
-#'   for a full overview of working with secrets.
+#' @seealso `vignette("secrets")` for a full overview of working with secrets.
 #' @export
 #' @examples
 #' # In real life, set the env var in your .Renviron, not with Sys.setenv()
