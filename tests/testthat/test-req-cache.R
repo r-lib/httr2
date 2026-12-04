@@ -265,7 +265,68 @@ test_that("corrupt files are ignored", {
   expect_true(is.null(cache_get(req)))
 
   saveRDS(1:10, req_cache_path(req))
-  expect_false(is.null(cache_get(req)))
+  expect_null(cache_get(req))
+})
+
+# vary --------------------------------------------------------------------
+
+test_that("cached response only used if Vary headers match (#870)", {
+  req <- request("http://example.com") |>
+    req_cache(tempfile()) |>
+    req_headers(Accept = "text/plain")
+  resp <- response(200, headers = c("Etag: ABC", "Vary: Accept"))
+  cache_set(req, resp)
+
+  expect_equal(cache_get(req), resp)
+  expect_null(cache_get(req_headers(req, Accept = "text/html")))
+  expect_null(cache_get(req_headers(req, Accept = NULL)))
+  # Other headers don't matter
+  expect_equal(cache_get(req_headers(req, X = "1")), resp)
+})
+
+test_that("can vary by Authorization (#870)", {
+  req <- request("http://example.com") |> req_cache(tempfile())
+  req_a <- req_auth_bearer_token(req, "a")
+  req_b <- req_auth_bearer_token(req, "b")
+
+  resp <- response(200, headers = c("Etag: ABC", "Vary: Authorization"))
+  cache_set(req_a, resp)
+  expect_equal(cache_get(req_a), resp)
+  expect_null(cache_get(req_b))
+})
+
+test_that("Vary considers headers added by auth signing (#870)", {
+  req <- request("http://example.com") |> req_cache(tempfile())
+  sign <- function(req, cache, token) req_auth_bearer_token(req, token)
+  req_a <- req_auth_sign(req, sign, list(token = "a"), NULL)
+  req_b <- req_auth_sign(req, sign, list(token = "b"), NULL)
+
+  resp <- response(200, headers = c("Etag: ABC", "Vary: Authorization"))
+  cache_set(req_a, resp)
+  expect_equal(cache_get(req_a), resp)
+  expect_null(cache_get(req_b))
+  expect_null(cache_get(req))
+})
+
+test_that("cached value not used on error if Vary headers differ (#870)", {
+  req <- request("http://example.com") |>
+    req_cache(tempfile(), use_on_error = TRUE)
+  resp <- response(200, headers = c("Etag: ABC", "Vary: Authorization"))
+  cache_set(req_auth_bearer_token(req, "a"), resp)
+
+  req_b <- req_auth_bearer_token(req, "b")
+  expect_equal(cache_post_fetch(req_b, error_cnd()), error_cnd())
+})
+
+test_that("Vary headers aren't stored in plain text", {
+  req <- request("http://example.com") |>
+    req_cache(tempfile()) |>
+    req_auth_bearer_token("SECRET")
+  resp <- response(200, headers = c("Etag: ABC", "Vary: Authorization"))
+  cache_set(req, resp)
+
+  entry <- readRDS(req_cache_path(req))
+  expect_no_match(unlist(entry$vary), "SECRET")
 })
 
 # pruning -----------------------------------------------------------------
@@ -371,6 +432,7 @@ test_that("correctly determines if response is cacheable", {
     is_cacheable(200, headers = "Cache-Control: max-age=0, no-cache, no-store"),
     FALSE
   )
+  expect_equal(is_cacheable(200, headers = c("Etag: ABC", "Vary: *")), FALSE)
   expect_equal(is_cacheable(200), FALSE)
   expect_equal(is_cacheable(404), FALSE)
   expect_equal(is_cacheable(method = "POST"), FALSE)

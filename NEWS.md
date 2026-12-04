@@ -12,6 +12,7 @@
 * `print()` methods for requests and headers gain a `secrets` argument (like `req_dry_run()`); their `redact_headers` and `redact` arguments are deprecated in favour of it (#917).
 * `req_cache()` no longer saves the request (which might contain secrets like passwords) alongside the cached response, and now creates the cache directory with mode `700` and cached files with mode `600` so they are not readable by other users on the same machine.
 * `req_cache()` now respects `Cache-Control: no-store` when it isn't the first directive (#874).
+* `req_cache()` now respects the `Vary` header, only reusing a cached response if the request headers it names match. The docs now make it clear that `req_cache()` is a private cache that shouldn't be shared between users (#870).
 * `req_cache()` no longer returns status 304 for revalidated responses.
 * Requests saved to disk and reloaded now error when performed if a `secret_value()` header was dropped, instead of silently sending the request without the header; `req_get_headers(req, "reveal")` also errors for dropped values instead of silently omitting them.
 * `req_dry_run()` argument `redact_headers` is deprecated in favour of `secrets` (#917).
