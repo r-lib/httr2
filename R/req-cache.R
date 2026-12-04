@@ -11,6 +11,15 @@
 #' be sent to the server to check that the cached value is still up-to-date,
 #' but it will not need to re-download the body value.
 #'
+#' The cache stores at most one response per URL. A cached response is only
+#' reused if the request headers named in its `Vary` header match those of the
+#' current request.
+#'
+#' `req_cache()` is a private cache, which means that it stores responses
+#' intended for a single user (e.g. those with `Cache-Control: private`).
+#' This means you should not share a cache directory between users,
+#' e.g. in a Shiny app that makes requests with each user's credentials.
+#'
 #' To learn more about HTTP caching, I recommend the MDN article
 #' [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching).
 #'
@@ -98,7 +107,7 @@ cache_active <- function(req) {
   req_policy_exists(req, "cache_path")
 }
 
-cache_get <- function(req) {
+cache_get <- function(req, debug = FALSE) {
   # This check should be redudant but we keep it in for safety
   if (!cache_active(req)) {
     return(req)
@@ -109,15 +118,24 @@ cache_get <- function(req) {
     return(NULL)
   }
 
-  tryCatch(
-    {
-      rds <- readRDS(path)
-      # Update file time if read successfully
-      Sys.setFileTime(path, Sys.time())
-      rds
-    },
-    error = function(e) NULL
-  )
+  entry <- tryCatch(readRDS(path), error = function(e) NULL)
+  if (!is_cache_entry(entry)) {
+    return(NULL)
+  }
+  if (!identical(entry$vary, cache_vary(req, names(entry$vary)))) {
+    if (debug) {
+      cli::cli_text("Cached response is for different request headers")
+    }
+    return(NULL)
+  }
+
+  # Update file time if read successfully
+  Sys.setFileTime(path, Sys.time())
+  entry$resp
+}
+
+is_cache_entry <- function(x) {
+  is.list(x) && is_response(x$resp) && is.list(x$vary)
 }
 
 cache_set <- function(req, resp) {
@@ -139,8 +157,39 @@ cache_set <- function(req, resp) {
   # and is replaced with the current request when retrieved from the cache
   resp["request"] <- list(NULL)
 
-  file_write_private(req_cache_path(req, ".rds"), \(tmp) saveRDS(resp, tmp))
+  entry <- list(resp = resp, vary = cache_vary(req, resp_cache_vary(resp)))
+  file_write_private(req_cache_path(req, ".rds"), \(tmp) saveRDS(entry, tmp))
   invisible()
+}
+
+# A cached response can only be reused for a request that matches the request
+# headers named in its `Vary` header.
+cache_vary <- function(req, names) {
+  headers <- cache_req_headers(req, "authorization" %in% names)
+  lapply(set_names(names), \(name) headers[[name]] %||% NA_character_)
+}
+
+# Returns hashes, not values, since the headers may contain credentials and
+# are stored in the cache.
+cache_req_headers <- function(req, sign = FALSE) {
+  if (sign) {
+    req <- auth_sign(req)
+  }
+  headers <- headers_flatten(req$headers, redact = FALSE)
+  names(headers) <- tolower(names(headers))
+  headers$cookie <- headers$cookie %||% req$options$cookie
+  lapply(headers, \(x) as.character(openssl::sha256(paste(x, collapse = ","))))
+}
+
+# Names of the request headers that the response depends on
+resp_cache_vary <- function(resp) {
+  vary <- resp_headers(resp, "^Vary$")
+  if (length(vary) == 0) {
+    return(character())
+  }
+  names <- unlist(strsplit(as.character(vary), ",", fixed = TRUE))
+  names <- tolower(trimws(names))
+  sort(unique(names[names != ""]))
 }
 
 cache_prune_if_needed <- function(req, threshold = 60, debug = FALSE) {
@@ -226,7 +275,7 @@ cache_pre_fetch <- function(req, path = NULL) {
   debug <- cache_debug(req)
   cache_prune_if_needed(req, debug = debug)
 
-  cached_resp <- cache_get(req)
+  cached_resp <- cache_get(req, debug = debug)
   if (is.null(cached_resp)) {
     return(req)
   }
@@ -355,6 +404,9 @@ resp_is_cacheable <- function(resp, control = NULL) {
 
   control <- control %||% resp_cache_control(resp)
   if ("no-store" %in% control$flags) {
+    return(FALSE)
+  }
+  if ("*" %in% resp_cache_vary(resp)) {
     return(FALSE)
   }
   if (has_name(control, "max-age")) {

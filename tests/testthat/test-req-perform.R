@@ -162,10 +162,10 @@ test_that("can cache requests with paths (cache-control)", {
 
   # Expire the cache instantly by backdating the cached response
   cache_path <- req_cache_path(req)
-  cached_resp <- readRDS(cache_path)
-  is_date <- tolower(names(cached_resp$headers)) == "date"
-  cached_resp$headers[is_date] <- http_date(Sys.time() - 10)
-  saveRDS(cached_resp, cache_path)
+  entry <- readRDS(cache_path)
+  is_date <- tolower(names(entry$resp$headers)) == "date"
+  entry$resp$headers[is_date] <- http_date(Sys.time() - 10)
+  saveRDS(entry, cache_path)
 
   path3 <- withr::local_tempfile()
   expect_condition(
