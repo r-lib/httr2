@@ -53,9 +53,7 @@ req_perform_stream <- function(
   buffer_kb = 64,
   round = c("byte", "line")
 ) {
-  # soft deprecated because quite a few packages use it, and it was our
-  # recommended approach for a while
-  lifecycle::deprecate_soft(
+  lifecycle::deprecate_warn(
     when = "1.2.0",
     what = "req_perform_stream()",
     with = "req_perform_connection()"

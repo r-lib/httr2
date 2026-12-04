@@ -1,22 +1,11 @@
 #' @export
 #' @rdname resp_stream_raw
 #' @param lines The maximum number of lines to return at once.
-#' @param warn `r lifecycle::badge("deprecated")` `resp_stream_lines()` no longer
-#'   warns when the connection ends without a final EOL, so this argument is
-#'   ignored.
 #' @order 2
-resp_stream_lines <- function(
-  resp,
-  lines = 1,
-  max_size = Inf,
-  warn = deprecated()
-) {
+resp_stream_lines <- function(resp, lines = 1, max_size = Inf) {
   splitter <- init_streaming_response(resp, LineSplitter)
   check_number_whole(lines, min = 0, allow_infinite = TRUE)
   check_number_whole(max_size, min = 1, allow_infinite = TRUE)
-  if (lifecycle::is_present(warn) && !isFALSE(warn)) {
-    lifecycle::deprecate_warn("1.2.3", "resp_stream_lines(warn)")
-  }
 
   if (lines == 0) {
     return(character())

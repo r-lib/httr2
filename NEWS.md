@@ -4,6 +4,8 @@
 * `httr2_translate()` and `req_get_body()` argument `obfuscated` is deprecated in favour of `secrets` (#917).
 * `httr2_translate()` and `req_dry_run()` no longer retrieve header or body secrets when redacting them, so previewing a request doesn't prompt for credentials or fail in a session that lacks them.
 * `req_get_headers()` argument `redacted` is deprecated in favour of `secrets`, and its `"drop"` value is deprecated in favour of `"remove"`, so that all secret-handling arguments use the same values (#917).
+* `req_perform_stream()` is now fully deprecated (it was soft-deprecated in 1.2.0); use `req_perform_connection()` instead.
+* `resp_stream_lines()` argument `warn` (deprecated in 1.2.3) has been removed.
 * `req_url_query()`, `url_modify_query()`, and `req_cookies_set()` now error for `obfuscated()` values, which previously sent the ciphertext (#909).
 * New `secret_value()` and `secret_envvar()` create secrets: credentials that httr2 resolves only when the request is performed and redacts everywhere it displays them (#917). Secrets (including `obfuscated()` values and zero-argument functions) now work in `req_headers()`, `req_auth_basic()`, `req_auth_bearer_token()`, `req_auth_aws_v4()`, `oauth_client()`, and bodies; an `obfuscated()` header value is no longer sent as ciphertext.
 * OAuth token cache keys now include the flow parameters that affect the resulting token (e.g. `scope` and, for `req_oauth_token_exchange()`, the subject token and other exchange parameters), so a token cached for one set of parameters is no longer reused for another (#906).

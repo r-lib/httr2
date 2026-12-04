@@ -64,17 +64,6 @@ test_that("max_size counts an incomplete delimiter at EOF as content", {
   )
 })
 
-test_that("resp_stream_lines(warn) is deprecated unless FALSE", {
-  req <- local_app_request(function(req, res) res$send_chunk("a\n"))
-  resp <- req_perform_connection(req, blocking = TRUE)
-  withr::defer(close(resp))
-
-  # warn = FALSE already requested silence, so it's accepted quietly.
-  expect_no_warning(. <- resp_stream_lines(resp, warn = FALSE))
-  # Any other value is deprecated.
-  expect_snapshot(. <- resp_stream_lines(resp, warn = TRUE))
-})
-
 test_that("LineSplitter flushes a trailing line as a raw block", {
   s <- LineSplitter$new()
   # Nothing buffered: nothing to flush.
