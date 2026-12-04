@@ -102,7 +102,7 @@ secret_decrypt <- function(encrypted, key) {
   dec <- secret_decrypt_raw(enc, key)
 
   if (any(dec == 0) || !validUTF8(rawToChar(dec))) {
-    abort_decrypt_failed()
+    stop_decrypt_failed()
   }
   rawToChar(dec)
 }
@@ -129,7 +129,7 @@ secret_read_rds <- function(path, key) {
   call <- current_env()
   withCallingHandlers(
     unserialize(memDecompress(dec_cmp, "bzip2")),
-    error = function(cnd) abort_decrypt_failed(call = call)
+    error = function(cnd) stop_decrypt_failed(call = call)
   )
 }
 
@@ -186,7 +186,7 @@ secret_decrypt_raw <- function(enc, key, error_call = caller_env()) {
   openssl::aes_ctr_decrypt(value, key, iv = iv)
 }
 
-abort_decrypt_failed <- function(call = caller_env()) {
+stop_decrypt_failed <- function(call = caller_env()) {
   cli::cli_abort(
     c("Failed to decrypt secret.", i = "Is {.arg key} correct?"),
     call = call
