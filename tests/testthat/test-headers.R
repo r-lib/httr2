@@ -26,6 +26,16 @@ test_that("print and str redact headers", {
   })
 })
 
+test_that("print can reveal secrets", {
+  x <- new_headers(list(x = 1, y = 2), redact = "x")
+  expect_snapshot(print(x, secrets = "reveal"))
+})
+
+test_that("print(redact =) is deprecated", {
+  x <- new_headers(list(x = 1), redact = "x")
+  expect_snapshot(. <- capture.output(print(x, redact = FALSE)))
+})
+
 test_that("subsetting is case insensitive", {
   x <- new_headers(list(x = 1))
   expect_equal(x$X, "1")

@@ -35,6 +35,24 @@
        $ x: <REDACTED>
        $ y: chr "2"
 
+# print can reveal secrets
+
+    Code
+      print(x, secrets = "reveal")
+    Output
+      <httr2_headers>
+      x: 1
+      y: 2
+
+# print(redact =) is deprecated
+
+    Code
+      . <- capture.output(print(x, redact = FALSE))
+    Condition
+      Warning:
+      The `redact` argument of `print.httr2_headers()` is deprecated as of httr2 1.4.0.
+      i Please use the `secrets` argument instead.
+
 # new_headers checks inputs
 
     Code

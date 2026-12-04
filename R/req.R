@@ -22,12 +22,28 @@ request <- function(base_url) {
 }
 
 #' @export
-print.httr2_request <- function(x, ..., redact_headers = TRUE) {
+print.httr2_request <- function(
+  x,
+  ...,
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated()
+) {
+  if (lifecycle::is_present(redact_headers)) {
+    lifecycle::deprecate_warn(
+      "1.4.0",
+      "print.httr2_request(redact_headers)",
+      "print.httr2_request(secrets)"
+    )
+    secrets <- if (redact_headers) "redact" else "reveal"
+  }
+  secrets <- arg_match(secrets)
+
   cli::cat_line(cli::format_inline("{.cls {class(x)}}"))
   method <- toupper(req_get_method(x))
   cli::cat_line(cli::format_inline("{.strong {method}} {x$url}"))
 
-  bullets_with_header("Headers:", headers_flatten(x$headers, redact_headers))
+  headers <- headers_flatten(x$headers, redact = secrets == "redact")
+  bullets_with_header("Headers:", headers)
   cli::cat_line(cli::format_inline("{.strong Body}: {req_body_info(x)}"))
   bullets_with_header("Options:", x$options)
   bullets_with_header("Policies:", x$policies)

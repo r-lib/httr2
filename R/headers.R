@@ -51,9 +51,24 @@ new_headers <- function(x, redact = character(), error_call = caller_env()) {
 }
 
 #' @export
-print.httr2_headers <- function(x, ..., redact = TRUE) {
+print.httr2_headers <- function(
+  x,
+  ...,
+  secrets = c("redact", "reveal"),
+  redact = deprecated()
+) {
+  if (lifecycle::is_present(redact)) {
+    lifecycle::deprecate_warn(
+      "1.4.0",
+      "print.httr2_headers(redact)",
+      "print.httr2_headers(secrets)"
+    )
+    secrets <- if (redact) "redact" else "reveal"
+  }
+  secrets <- arg_match(secrets)
+
   cli::cat_line(cli::format_inline("{.cls {class(x)}}"))
-  show_headers(x, redact = redact)
+  show_headers(x, redact = secrets == "redact")
   invisible(x)
 }
 
