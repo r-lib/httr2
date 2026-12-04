@@ -5,6 +5,48 @@
 - Sending a large JSON body is faster: preparing the body no longer
   re-validates its options for every element of the body
   ([\#925](https://github.com/r-lib/httr2/issues/925)).
+- [`httr2_translate()`](https://httr2.r-lib.org/dev/reference/httr2_translate.md)
+  and
+  [`req_get_body()`](https://httr2.r-lib.org/dev/reference/req_get_body_type.md)
+  argument `obfuscated` is deprecated in favour of `secrets`
+  ([\#917](https://github.com/r-lib/httr2/issues/917)).
+- [`httr2_translate()`](https://httr2.r-lib.org/dev/reference/httr2_translate.md)
+  and
+  [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md)
+  no longer retrieve header or body secrets when redacting them, so
+  previewing a request doesn’t prompt for credentials or fail in a
+  session that lacks them.
+- [`req_get_headers()`](https://httr2.r-lib.org/dev/reference/req_get_headers.md)
+  argument `redacted` is deprecated in favour of `secrets`, and its
+  `"drop"` value is deprecated in favour of `"remove"`, so that all
+  secret-handling arguments use the same values
+  ([\#917](https://github.com/r-lib/httr2/issues/917)).
+- [`req_url_query()`](https://httr2.r-lib.org/dev/reference/req_url.md),
+  [`url_modify_query()`](https://httr2.r-lib.org/dev/reference/url_modify.md),
+  and
+  [`req_cookies_set()`](https://httr2.r-lib.org/dev/reference/req_cookie_preserve.md)
+  now error for
+  [`obfuscated()`](https://httr2.r-lib.org/dev/reference/obfuscate.md)
+  values, which previously sent the ciphertext
+  ([\#909](https://github.com/r-lib/httr2/issues/909)).
+- New
+  [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
+  and
+  [`secret_envvar()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
+  create secrets: credentials that httr2 resolves only when the request
+  is performed and redacts everywhere it displays them
+  ([\#917](https://github.com/r-lib/httr2/issues/917)). Secrets
+  (including
+  [`obfuscated()`](https://httr2.r-lib.org/dev/reference/obfuscate.md)
+  values and zero-argument functions) now work in
+  [`req_headers()`](https://httr2.r-lib.org/dev/reference/req_headers.md),
+  [`req_auth_basic()`](https://httr2.r-lib.org/dev/reference/req_auth_basic.md),
+  [`req_auth_bearer_token()`](https://httr2.r-lib.org/dev/reference/req_auth_bearer_token.md),
+  [`req_auth_aws_v4()`](https://httr2.r-lib.org/dev/reference/req_auth_aws_v4.md),
+  [`oauth_client()`](https://httr2.r-lib.org/dev/reference/oauth_client.md),
+  and bodies; an
+  [`obfuscated()`](https://httr2.r-lib.org/dev/reference/obfuscate.md)
+  header value is no longer sent as ciphertext.
 - OAuth token cache keys now include the flow parameters that affect the
   resulting token (e.g. `scope` and, for
   [`req_oauth_token_exchange()`](https://httr2.r-lib.org/dev/reference/req_oauth_token_exchange.md),
@@ -24,6 +66,11 @@
   `req_oauth_*(cache_disk = TRUE)`) now creates its directories with
   mode `700` and token files with mode `600` so that cached tokens are
   not readable by other users on the same machine.
+- [`print()`](https://rdrr.io/r/base/print.html) methods for requests
+  and headers gain a `secrets` argument (like
+  [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md));
+  their `redact_headers` and `redact` arguments are deprecated in favour
+  of it ([\#917](https://github.com/r-lib/httr2/issues/917)).
 - [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md) no
   longer saves the request (which might contain secrets like passwords)
   alongside the cached response, and now creates the cache directory
@@ -34,6 +81,17 @@
   directive ([\#874](https://github.com/r-lib/httr2/issues/874)).
 - [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md) no
   longer returns status 304 for revalidated responses.
+- Requests saved to disk and reloaded now error when performed if a
+  [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
+  header was dropped, instead of silently sending the request without
+  the header; `req_get_headers(req, "reveal")` also errors for dropped
+  values instead of silently omitting them.
+- [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md)
+  argument `redact_headers` is deprecated in favour of `secrets`
+  ([\#917](https://github.com/r-lib/httr2/issues/917)).
+- [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md)
+  now redacts secrets in the request body, matching its treatment of
+  secret headers ([\#917](https://github.com/r-lib/httr2/issues/917)).
 - [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md)
   now shows the URL’s query string in the printed request line and
   returns it in the `query` element of its result; previously both
@@ -80,6 +138,15 @@
   digits (now up to 15), and format each value of a multi-value
   parameter individually so `c(1.5, 2)` becomes `1.5,2` rather than
   `1.5,2.0`.
+- [`req_verbose()`](https://httr2.r-lib.org/dev/reference/req_verbose.md)
+  gains a `secrets` argument (like
+  [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md));
+  by default, secret values in the request body are replaced with
+  `<REDACTED>` (matched in their raw, URL-encoded, and JSON-escaped
+  forms), so `req_perform(verbosity = 2)` and `verbosity = 3` no longer
+  print body secrets in plaintext. Use `secrets = "reveal"` to display
+  the actual values. `redact_headers` is deprecated in favour of
+  `secrets`.
 - [`resp_body_raw()`](https://httr2.r-lib.org/dev/reference/resp_body_raw.md)
   and friends now read large bodies from
   [`req_perform_connection()`](https://httr2.r-lib.org/dev/reference/req_perform_connection.md)

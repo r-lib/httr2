@@ -21,6 +21,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/wrapping-apis.html">Wrapping APIs</a></li>
     <li><a class="dropdown-item" href="../articles/oauth.html">OAuth</a></li>
+    <li><a class="dropdown-item" href="../articles/secrets.html">Managing secrets</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -72,11 +73,13 @@
 
 
 <dt id="arg-aws-access-key-id-aws-secret-access-key">aws_access_key_id, aws_secret_access_key<a class="anchor" aria-label="anchor" href="#arg-aws-access-key-id-aws-secret-access-key"></a></dt>
-<dd><p>AWS key and secret.</p></dd>
+<dd><p>AWS key and secret. Each can
+be a string or a secret (see <code><a href="secret_value.html">secret_value()</a></code>).</p></dd>
 
 
 <dt id="arg-aws-session-token">aws_session_token<a class="anchor" aria-label="anchor" href="#arg-aws-session-token"></a></dt>
-<dd><p>AWS session token, if required.</p></dd>
+<dd><p>AWS session token, if required. Can be a string or
+a secret (see <code><a href="secret_value.html">secret_value()</a></code>).</p></dd>
 
 
 <dt id="arg-aws-service-aws-region">aws_service, aws_region<a class="anchor" aria-label="anchor" href="#arg-aws-service-aws-region"></a></dt>

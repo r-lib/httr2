@@ -31,7 +31,11 @@ seven possible body types:
 ``` r
 req_get_body_type(req)
 
-req_get_body(req, obfuscated = c("remove", "redact", "reveal"))
+req_get_body(
+  req,
+  secrets = c("remove", "redact", "reveal"),
+  obfuscated = deprecated()
+)
 ```
 
 ## Arguments
@@ -41,12 +45,21 @@ req_get_body(req, obfuscated = c("remove", "redact", "reveal"))
   A httr2 [request](https://httr2.r-lib.org/dev/reference/request.md)
   object.
 
+- secrets:
+
+  What to do with secrets (e.g.
+  [`obfuscated()`](https://httr2.r-lib.org/dev/reference/obfuscate.md)
+  values) that can be present in JSON, form, and multipart bodies?
+
+  - `"remove"` (the default) replaces them with `NULL`.
+
+  - `"redact"` replaces them with `<REDACTED>`.
+
+  - `"reveal"` reveals them.
+
 - obfuscated:
 
-  Form and JSON bodies can contain
-  [obfuscated](https://httr2.r-lib.org/dev/reference/obfuscate.md)
-  values. This argument controls what happens to them: should they be
-  removed, redacted, or revealed.
+  **\[deprecated\]** Use `secrets` instead.
 
 ## Examples
 

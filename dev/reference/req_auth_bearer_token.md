@@ -20,7 +20,8 @@ req_auth_bearer_token(req, token)
 
 - token:
 
-  A bearer token.
+  A bearer token. Can be a string or a secret (see
+  [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)).
 
 ## Value
 
@@ -44,8 +45,8 @@ req
 #> Body: empty
 
 # httr2 does its best to redact the Authorization header so that you don't
-# accidentally reveal confidential data. Use `redact_headers` to reveal it:
-print(req, redact_headers = FALSE)
+# accidentally reveal confidential data. Use `secrets` to reveal it:
+print(req, secrets = "reveal")
 #> <httr2_request>
 #> GET http://example.com
 #> Headers:

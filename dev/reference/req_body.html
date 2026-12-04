@@ -41,6 +41,7 @@ Adding a body to a request will automatically switch the method to POST."><meta 
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/wrapping-apis.html">Wrapping APIs</a></li>
     <li><a class="dropdown-item" href="../articles/oauth.html">OAuth</a></li>
+    <li><a class="dropdown-item" href="../articles/secrets.html">Managing secrets</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -124,7 +125,8 @@ with <code><a href="req_headers.html">req_headers()</a></code>.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>Data to include in body.</p></dd>
+<dd><p>Data to include in body. Elements can be secrets; see the
+secrets section below.</p></dd>
 
 
 <dt id="arg-auto-unbox">auto_unbox<a class="anchor" aria-label="anchor" href="#arg-auto-unbox"></a></dt>
@@ -144,12 +146,12 @@ or an empty list (<code>"list"</code>).</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>&lt;<code><a href="https://rlang.r-lib.org/reference/dyn-dots.html" class="external-link">dynamic-dots</a></code>&gt; Name-data pairs used to send
 data in the body.</p><ul><li><p>For <code>req_body_form()</code>, the values must be strings (or things easily
-coerced to strings). Vectors are converted to strings using the
-value of <code>.multi</code>.</p></li>
-<li><p>For <code>req_body_multipart()</code> the values must be strings or objects
-produced by <code><a href="https://rdrr.io/pkg/curl/man/multipart.html" class="external-link">curl::form_file()</a></code>/<code><a href="https://rdrr.io/pkg/curl/man/multipart.html" class="external-link">curl::form_data()</a></code>.</p></li>
+coerced to strings) or secrets. Vectors are converted to strings using
+the value of <code>.multi</code>.</p></li>
+<li><p>For <code>req_body_multipart()</code> the values must be strings, secrets, or
+objects produced by <code><a href="https://rdrr.io/pkg/curl/man/multipart.html" class="external-link">curl::form_file()</a></code>/<code><a href="https://rdrr.io/pkg/curl/man/multipart.html" class="external-link">curl::form_data()</a></code>.</p></li>
 <li><p>For <code>req_body_json_modify()</code>, any simple data made from atomic vectors
-and lists.</p></li>
+and lists, including secrets.</p></li>
 </ul><p><code>req_body_json()</code> uses this argument differently; it takes additional
 arguments passed on to  <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">jsonlite::toJSON()</a></code>.</p></dd>
 
@@ -168,6 +170,17 @@ a single string.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A modified HTTP <a href="request.html">request</a>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="secrets">Secrets<a class="anchor" aria-label="anchor" href="#secrets"></a></h2>
+
+
+<p><code>req_body_json()</code>, <code>req_body_json_modify()</code>, <code>req_body_form()</code>, and
+<code>req_body_multipart()</code> accept secrets (see <code><a href="secret_value.html">secret_value()</a></code>) in the body
+data; for <code>req_body_json()</code> they can appear at any depth of the list.
+Secrets are resolved only when the request is performed and are redacted
+everywhere the request is displayed. Secrets can't be used in raw, string,
+or file bodies.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -183,7 +196,7 @@ a single string.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 28</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-type</span>: application/x-www-form-urlencoded</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:44291</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> x=A%20simple%20text%20string</span>
@@ -196,7 +209,7 @@ a single string.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 28</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-type</span>: application/json</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:44291</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> {</span>
@@ -211,7 +224,7 @@ a single string.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept</span>: */*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:44291</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;20 bytes&gt;</span>
@@ -228,7 +241,7 @@ a single string.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept</span>: */*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:44291</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;12 bytes&gt;</span>
@@ -242,13 +255,13 @@ a single string.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept</span>: */*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 334</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-type</span>: multipart/form-data; boundary=------------------------w1nl7V7958x1uvObsgGUj1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:44291</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-type</span>: multipart/form-data; boundary=------------------------O68l3RMFyYRhdwitFtcduG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------w1nl7V7958x1uvObsgGUj1
+<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------O68l3RMFyYRhdwitFtcduG
 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Content-Disposition: form-data; name="a"; filename="file18f338cf56e1"
+<span class="r-out co"><span class="r-pr">#&gt;</span> Content-Disposition: form-data; name="a"; filename="file1bfc22602f01"
 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Content-Type: application/octet-stream
 </span>
@@ -262,7 +275,7 @@ a single string.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> f</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 
 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------w1nl7V7958x1uvObsgGUj1
+<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------O68l3RMFyYRhdwitFtcduG
 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Content-Disposition: form-data; name="b"
 </span>
@@ -270,9 +283,40 @@ a single string.</p></dd>
 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> some data
 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------w1nl7V7958x1uvObsgGUj1--
+<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------O68l3RMFyYRhdwitFtcduG--
 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Secrets are resolved when the request is performed and are redacted</span></span></span>
+<span class="r-in"><span><span class="co"># everywhere the request is displayed:</span></span></span>
+<span class="r-in"><span><span class="va">password</span> <span class="op">&lt;-</span> <span class="fu"><a href="secret_value.html">secret_envvar</a></span><span class="op">(</span><span class="st">"PASSWORD"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">req</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">req_body_form</span><span class="op">(</span>user <span class="op">=</span> <span class="st">"hadley"</span>, password <span class="op">=</span> <span class="va">password</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="req_dry_run.html">req_dry_run</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> POST /post HTTP/1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept</span>: */*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 61</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-type</span>: application/x-www-form-urlencoded</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> user=hadley&amp;password=%3CREDACTED%20%28env%3A%20PASSWORD%29%3E</span>
+<span class="r-in"><span><span class="va">req</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">req_body_json</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>user <span class="op">=</span> <span class="st">"hadley"</span>, password <span class="op">=</span> <span class="va">password</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="req_dry_run.html">req_dry_run</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> POST /post HTTP/1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept</span>: */*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">accept-encoding</span>: deflate, gzip, br, zstd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-length</span>: 57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">content-type</span>: application/json</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">host</span>: 127.0.0.1:37255</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">user-agent</span>: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> {</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   "user": "hadley",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   "password": "&lt;REDACTED (env: PASSWORD)&gt;"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> }</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

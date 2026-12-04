@@ -21,6 +21,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/wrapping-apis.html">Wrapping APIs</a></li>
     <li><a class="dropdown-item" href="../articles/oauth.html">OAuth</a></li>
+    <li><a class="dropdown-item" href="../articles/secrets.html">Managing secrets</a></li>
   </ul></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -49,16 +50,32 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="httr2-development-version">httr2 (development version)<a class="anchor" aria-label="anchor" href="#httr2-development-version"></a></h2>
 <ul><li>Sending a large JSON body is faster: preparing the body no longer re-validates its options for every element of the body (<a href="https://github.com/r-lib/httr2/issues/925" class="external-link">#925</a>).</li>
+<li>
+<code><a href="../reference/httr2_translate.html">httr2_translate()</a></code> and <code><a href="../reference/req_get_body_type.html">req_get_body()</a></code> argument <code>obfuscated</code> is deprecated in favour of <code>secrets</code> (<a href="https://github.com/r-lib/httr2/issues/917" class="external-link">#917</a>).</li>
+<li>
+<code><a href="../reference/httr2_translate.html">httr2_translate()</a></code> and <code><a href="../reference/req_dry_run.html">req_dry_run()</a></code> no longer retrieve header or body secrets when redacting them, so previewing a request doesn’t prompt for credentials or fail in a session that lacks them.</li>
+<li>
+<code><a href="../reference/req_get_headers.html">req_get_headers()</a></code> argument <code>redacted</code> is deprecated in favour of <code>secrets</code>, and its <code>"drop"</code> value is deprecated in favour of <code>"remove"</code>, so that all secret-handling arguments use the same values (<a href="https://github.com/r-lib/httr2/issues/917" class="external-link">#917</a>).</li>
+<li>
+<code><a href="../reference/req_url.html">req_url_query()</a></code>, <code><a href="../reference/url_modify.html">url_modify_query()</a></code>, and <code><a href="../reference/req_cookie_preserve.html">req_cookies_set()</a></code> now error for <code><a href="../reference/obfuscate.html">obfuscated()</a></code> values, which previously sent the ciphertext (<a href="https://github.com/r-lib/httr2/issues/909" class="external-link">#909</a>).</li>
+<li>New <code><a href="../reference/secret_value.html">secret_value()</a></code> and <code><a href="../reference/secret_value.html">secret_envvar()</a></code> create secrets: credentials that httr2 resolves only when the request is performed and redacts everywhere it displays them (<a href="https://github.com/r-lib/httr2/issues/917" class="external-link">#917</a>). Secrets (including <code><a href="../reference/obfuscate.html">obfuscated()</a></code> values and zero-argument functions) now work in <code><a href="../reference/req_headers.html">req_headers()</a></code>, <code><a href="../reference/req_auth_basic.html">req_auth_basic()</a></code>, <code><a href="../reference/req_auth_bearer_token.html">req_auth_bearer_token()</a></code>, <code><a href="../reference/req_auth_aws_v4.html">req_auth_aws_v4()</a></code>, <code><a href="../reference/oauth_client.html">oauth_client()</a></code>, and bodies; an <code><a href="../reference/obfuscate.html">obfuscated()</a></code> header value is no longer sent as ciphertext.</li>
 <li>OAuth token cache keys now include the flow parameters that affect the resulting token (e.g. <code>scope</code> and, for <code><a href="../reference/req_oauth_token_exchange.html">req_oauth_token_exchange()</a></code>, the subject token and other exchange parameters), so a token cached for one set of parameters is no longer reused for another (<a href="https://github.com/r-lib/httr2/issues/906" class="external-link">#906</a>).</li>
 <li>
 <code><a href="../reference/oauth_client_req_auth.html">oauth_client_req_auth_body()</a></code> now leaves obfuscated client secrets obfuscated in the request object, so the plaintext secret is no longer revealed by <code><a href="../reference/httr2_translate.html">httr2_translate()</a></code>, <code><a href="../reference/req_get_body_type.html">req_get_body()</a></code>, <code><a href="https://rdrr.io/r/utils/str.html" class="external-link">str()</a></code>, or <code><a href="../reference/last_response.html">last_request()</a></code>; it is only unobfuscated when the body is rendered at send time (<a href="https://github.com/r-lib/httr2/issues/908" class="external-link">#908</a>).</li>
 <li>The on-disk OAuth token cache (used by <code>req_oauth_*(cache_disk = TRUE)</code>) now creates its directories with mode <code>700</code> and token files with mode <code>600</code> so that cached tokens are not readable by other users on the same machine.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> methods for requests and headers gain a <code>secrets</code> argument (like <code><a href="../reference/req_dry_run.html">req_dry_run()</a></code>); their <code>redact_headers</code> and <code>redact</code> arguments are deprecated in favour of it (<a href="https://github.com/r-lib/httr2/issues/917" class="external-link">#917</a>).</li>
 <li>
 <code><a href="../reference/req_cache.html">req_cache()</a></code> no longer saves the request (which might contain secrets like passwords) alongside the cached response, and now creates the cache directory with mode <code>700</code> and cached files with mode <code>600</code> so they are not readable by other users on the same machine.</li>
 <li>
 <code><a href="../reference/req_cache.html">req_cache()</a></code> now respects <code>Cache-Control: no-store</code> when it isn’t the first directive (<a href="https://github.com/r-lib/httr2/issues/874" class="external-link">#874</a>).</li>
 <li>
 <code><a href="../reference/req_cache.html">req_cache()</a></code> no longer returns status 304 for revalidated responses.</li>
+<li>Requests saved to disk and reloaded now error when performed if a <code><a href="../reference/secret_value.html">secret_value()</a></code> header was dropped, instead of silently sending the request without the header; <code>req_get_headers(req, "reveal")</code> also errors for dropped values instead of silently omitting them.</li>
+<li>
+<code><a href="../reference/req_dry_run.html">req_dry_run()</a></code> argument <code>redact_headers</code> is deprecated in favour of <code>secrets</code> (<a href="https://github.com/r-lib/httr2/issues/917" class="external-link">#917</a>).</li>
+<li>
+<code><a href="../reference/req_dry_run.html">req_dry_run()</a></code> now redacts secrets in the request body, matching its treatment of secret headers (<a href="https://github.com/r-lib/httr2/issues/917" class="external-link">#917</a>).</li>
 <li>
 <code><a href="../reference/req_dry_run.html">req_dry_run()</a></code> now shows the URL’s query string in the printed request line and returns it in the <code>query</code> element of its result; previously both omitted it (<a href="https://github.com/wikisqueaks" class="external-link">@wikisqueaks</a>, <a href="https://github.com/r-lib/httr2/issues/868" class="external-link">#868</a>).</li>
 <li>
@@ -81,6 +98,8 @@
 <code><a href="../reference/resp_body_raw.html">resp_body_multipart()</a></code> parses a multipart response body (e.g. <code>multipart/byteranges</code>) into a list of responses, one per part (<a href="https://github.com/LTLA" class="external-link">@LTLA</a>, <a href="https://github.com/r-lib/httr2/issues/903" class="external-link">#903</a>).</li>
 <li>
 <code><a href="../reference/req_url.html">req_url_query()</a></code> and friends no longer round numeric query parameters to 7 significant digits (now up to 15), and format each value of a multi-value parameter individually so <code>c(1.5, 2)</code> becomes <code>1.5,2</code> rather than <code>1.5,2.0</code>.</li>
+<li>
+<code><a href="../reference/req_verbose.html">req_verbose()</a></code> gains a <code>secrets</code> argument (like <code><a href="../reference/req_dry_run.html">req_dry_run()</a></code>); by default, secret values in the request body are replaced with <code>&lt;REDACTED&gt;</code> (matched in their raw, URL-encoded, and JSON-escaped forms), so <code>req_perform(verbosity = 2)</code> and <code>verbosity = 3</code> no longer print body secrets in plaintext. Use <code>secrets = "reveal"</code> to display the actual values. <code>redact_headers</code> is deprecated in favour of <code>secrets</code>.</li>
 <li>
 <code><a href="../reference/resp_body_raw.html">resp_body_raw()</a></code> and friends now read large bodies from <code><a href="../reference/req_perform_connection.html">req_perform_connection()</a></code> in linear rather than quadratic time (<a href="https://github.com/ptweezy" class="external-link">@ptweezy</a>, <a href="https://github.com/r-lib/httr2/issues/901" class="external-link">#901</a>).</li>
 <li>

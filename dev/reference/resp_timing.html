@@ -23,6 +23,7 @@ request take to complete. This function retrieves that information."><meta prope
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/wrapping-apis.html">Wrapping APIs</a></li>
     <li><a class="dropdown-item" href="../articles/oauth.html">OAuth</a></li>
+    <li><a class="dropdown-item" href="../articles/secrets.html">Managing secrets</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -83,9 +84,9 @@ request including any redirects followed.</p>
 <span class="r-in"><span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu"><a href="req_perform.html">req_perform</a></span><span class="op">(</span><span class="va">req</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">resp_timing</span><span class="op">(</span><span class="va">resp</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      redirect    namelookup       connect   pretransfer starttransfer </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.000000      0.000000      0.000000      0.000078      0.002532 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.000000      0.000000      0.000000      0.000084      0.002605 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         total </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.002711 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.002752 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

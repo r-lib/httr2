@@ -23,7 +23,8 @@ req_verbose(
   body_req = FALSE,
   body_resp = FALSE,
   info = FALSE,
-  redact_headers = TRUE
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated()
 )
 ```
 
@@ -48,11 +49,22 @@ req_verbose(
   Show informational text from curl? This is mainly useful for debugging
   https and auth problems, so is disabled by default.
 
+- secrets:
+
+  What to do with
+  [secrets](https://httr2.r-lib.org/dev/reference/secret_value.md) in
+  headers and the request body?
+
+  - `"redact"` (the default) replaces them with `<REDACTED>`. Secret
+    values in the request body are matched in their raw, URL-encoded,
+    and JSON-escaped forms, so the rest of the body is shown exactly as
+    sent.
+
+  - `"reveal"` shows their values.
+
 - redact_headers:
 
-  Redact confidential data in the headers? Currently redacts the
-  contents of the Authorization header to prevent you from accidentally
-  leaking credentials when debugging/reprexing.
+  **\[deprecated\]** Use `secrets` instead.
 
 ## Value
 
@@ -85,25 +97,25 @@ resp <- request("https://httr2.r-lib.org") |>
 #> <- HTTP/2 200 
 #> <- server: GitHub.com
 #> <- content-type: text/html; charset=utf-8
-#> <- last-modified: Thu, 26 Nov 2026 20:47:11 GMT
+#> <- last-modified: Mon, 30 Nov 2026 19:51:15 GMT
 #> <- access-control-allow-origin: *
-#> <- etag: W/"6b089acf-4c24"
-#> <- expires: Mon, 30 Nov 2026 13:58:01 GMT
+#> <- etag: W/"6b0dd3b3-4c24"
+#> <- expires: Fri, 04 Dec 2026 16:56:44 GMT
 #> <- cache-control: max-age=600
 #> <- content-encoding: gzip
-#> <- x-proxy-cache: MISS
-#> <- x-github-request-id: BF62:2CBD33:10D6A6:1205BE:6B0D7E91
-#> <- x-github-edge-region: iad
+#> <- x-proxy-cache: HIT
+#> <- x-github-request-id: BBAC:2FC125:C624:1461C:6B12EEDD
+#> <- x-github-edge-region: westus2
 #> <- accept-ranges: bytes
-#> <- age: 175
-#> <- date: Mon, 30 Nov 2026 19:50:05 GMT
+#> <- date: Fri, 04 Dec 2026 16:55:33 GMT
 #> <- via: 1.1 varnish
-#> <- x-served-by: cache-dfw-kdfw8210123-DFW
+#> <- age: 16
+#> <- x-served-by: cache-bfi-krnt7300070-BFI
 #> <- x-cache: HIT
-#> <- x-cache-hits: 0
-#> <- x-timer: S1796068206.827148,VS0,VE1
+#> <- x-cache-hits: 1
+#> <- x-timer: S1796403333.090253,VS0,VE3
 #> <- vary: Accept-Encoding
-#> <- x-fastly-request-id: 47912802cd52eb49471b48ab82e9e455cc8314ee
+#> <- x-fastly-request-id: 58565198f1504e6d3d2a96b897b5ef38f7061b6d
 #> <- content-length: 4860
 #> <- 
 
@@ -119,25 +131,25 @@ resp <- request("https://httr2.r-lib.org") |>
 #> <- HTTP/2 200 
 #> <- server: GitHub.com
 #> <- content-type: text/html; charset=utf-8
-#> <- last-modified: Thu, 26 Nov 2026 20:47:11 GMT
+#> <- last-modified: Mon, 30 Nov 2026 19:51:15 GMT
 #> <- access-control-allow-origin: *
-#> <- etag: W/"6b089acf-4c24"
-#> <- expires: Mon, 30 Nov 2026 13:58:01 GMT
+#> <- etag: W/"6b0dd3b3-4c24"
+#> <- expires: Fri, 04 Dec 2026 16:56:44 GMT
 #> <- cache-control: max-age=600
 #> <- content-encoding: gzip
-#> <- x-proxy-cache: MISS
-#> <- x-github-request-id: BF62:2CBD33:10D6A6:1205BE:6B0D7E91
-#> <- x-github-edge-region: iad
+#> <- x-proxy-cache: HIT
+#> <- x-github-request-id: BBAC:2FC125:C624:1461C:6B12EEDD
+#> <- x-github-edge-region: westus2
 #> <- accept-ranges: bytes
-#> <- date: Mon, 30 Nov 2026 19:50:05 GMT
+#> <- date: Fri, 04 Dec 2026 16:55:33 GMT
 #> <- via: 1.1 varnish
-#> <- age: 175
-#> <- x-served-by: cache-dfw-kdfw8210123-DFW
+#> <- age: 16
+#> <- x-served-by: cache-bfi-krnt7300070-BFI
 #> <- x-cache: HIT
-#> <- x-cache-hits: 1
-#> <- x-timer: S1796068206.850039,VS0,VE1
+#> <- x-cache-hits: 2
+#> <- x-timer: S1796403333.109810,VS0,VE1
 #> <- vary: Accept-Encoding
-#> <- x-fastly-request-id: ffa8ee9c3385dae836ff1ca4919c0f1cef885ba3
+#> <- x-fastly-request-id: 39c8d9d4353b691e94eef3515fc93ac24b814a50
 #> <- content-length: 4860
 #> <- 
 ```

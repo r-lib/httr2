@@ -24,11 +24,13 @@ req_auth_aws_v4(
 
 - aws_access_key_id, aws_secret_access_key:
 
-  AWS key and secret.
+  AWS key and secret. Each can be a string or a secret (see
+  [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)).
 
 - aws_session_token:
 
-  AWS session token, if required.
+  AWS session token, if required. Can be a string or a secret (see
+  [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)).
 
 - aws_service, aws_region:
 

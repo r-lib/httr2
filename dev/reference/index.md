@@ -248,6 +248,9 @@ These functions are useful when developing packges that use httr2.
   [`secret_encrypt_file()`](https://httr2.r-lib.org/dev/reference/secrets.md)
   [`secret_has_key()`](https://httr2.r-lib.org/dev/reference/secrets.md)
   : Secret management
+- [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
+  [`secret_envvar()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
+  : Safely include secrets in a request
 
 ### Testing
 

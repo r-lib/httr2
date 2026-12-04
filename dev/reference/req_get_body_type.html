@@ -43,6 +43,7 @@ multipart: created by req_body_multipart().
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/wrapping-apis.html">Wrapping APIs</a></li>
     <li><a class="dropdown-item" href="../articles/oauth.html">OAuth</a></li>
+    <li><a class="dropdown-item" href="../articles/secrets.html">Managing secrets</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -85,7 +86,11 @@ seven possible body types:</p><ul><li><p>empty: no body.</p></li>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">req_get_body_type</span><span class="op">(</span><span class="va">req</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">req_get_body</span><span class="op">(</span><span class="va">req</span>, obfuscated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remove"</span>, <span class="st">"redact"</span>, <span class="st">"reveal"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">req_get_body</span><span class="op">(</span></span>
+<span>  <span class="va">req</span>,</span>
+<span>  secrets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remove"</span>, <span class="st">"redact"</span>, <span class="st">"reveal"</span><span class="op">)</span>,</span>
+<span>  obfuscated <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -96,10 +101,16 @@ seven possible body types:</p><ul><li><p>empty: no body.</p></li>
 <dd><p>A httr2 <a href="request.html">request</a> object.</p></dd>
 
 
+<dt id="arg-secrets">secrets<a class="anchor" aria-label="anchor" href="#arg-secrets"></a></dt>
+<dd><p>What to do with secrets (e.g. <code><a href="obfuscate.html">obfuscated()</a></code> values) that
+can be present in JSON, form, and multipart bodies?</p><ul><li><p><code>"remove"</code> (the default) replaces them with <code>NULL</code>.</p></li>
+<li><p><code>"redact"</code> replaces them with <code>&lt;REDACTED&gt;</code>.</p></li>
+<li><p><code>"reveal"</code> reveals them.</p></li>
+</ul></dd>
+
+
 <dt id="arg-obfuscated">obfuscated<a class="anchor" aria-label="anchor" href="#arg-obfuscated"></a></dt>
-<dd><p>Form and JSON bodies can contain <a href="obfuscate.html">obfuscated</a> values.
-This argument controls what happens to them: should they be removed,
-redacted, or revealed.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>secrets</code> instead.</p></dd>
 
 </dl></div>
 

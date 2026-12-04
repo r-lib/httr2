@@ -54,6 +54,8 @@ oauth_flow_password(
   Password. You should avoid entering the password directly when calling
   this function as it will be captured by `.Rhistory`. Instead, leave it
   unset and the default behaviour will prompt you for it interactively.
+  Can also be a secret (see
+  [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)).
 
 - scope:
 

@@ -44,6 +44,17 @@ resp <- req |>
 
 # The result comes back as JSON
 resp |> resp_body_json() |> str()
+#> List of 6
+#>  $ status: chr "OK"
+#>  $ code  : int 200
+#>  $ locale: chr "en_US"
+#>  $ seed  : NULL
+#>  $ total : int 1
+#>  $ data  :List of 1
+#>   ..$ :List of 3
+#>   .. ..$ title      : chr "Quis illum nihil enim."
+#>   .. ..$ description: chr "Veniam est voluptatem neque ipsum et provident. Quae voluptatum at nihil sit sit. Sint qui fuga doloribus provi"| __truncated__
+#>   .. ..$ url        : chr "https://picsum.photos/380/480"
 ```
 
 ### Errors
@@ -58,6 +69,8 @@ get an error that prevents you from further inspecting the body:
 req |>
   req_url_path_append("invalid") |>
   req_perform()
+#> Error in `req_perform()`:
+#> ! HTTP 400 Bad Request.
 ```
 
 However, you can access the last response (successful or not) with
@@ -67,6 +80,8 @@ However, you can access the last response (successful or not) with
 
 resp <- last_response()
 resp |> resp_body_json()
+#> $message
+#> [1] "Resource invalid not supported in version v1"
 ```
 
 It doesn’t look like there’s anything useful there. Sometimes useful
@@ -75,6 +90,17 @@ info is returned in the headers, so let’s check:
 ``` r
 
 resp |> resp_headers()
+#> <httr2_headers>
+#> Server: nginx
+#> Content-Type: application/json
+#> Transfer-Encoding: chunked
+#> Connection: keep-alive
+#> X-Powered-By: PHP/8.3.8
+#> Cache-Control: no-cache, private
+#> Date: Fri, 04 Dec 2026 16:55:50 GMT
+#> X-RateLimit-Limit: 60
+#> X-RateLimit-Remaining: 56
+#> Access-Control-Allow-Origin: *
 ```
 
 It doesn’t look like we’re getting any more useful information, so we
@@ -97,6 +123,11 @@ function:
 req |>
   req_user_agent("my_package_name (http://my.package.web.site)") |>
   req_dry_run()
+#> GET /api/v1 HTTP/1.1
+#> accept: */*
+#> accept-encoding: deflate, gzip, br, zstd
+#> host: fakerapi.it
+#> user-agent: my_package_name (http://my.package.web.site)
 ```
 
 ### Core request function
@@ -140,6 +171,17 @@ faker <- function(resource, ..., quantity = 1, locale = "en_US", seed = NULL) {
 }
 
 str(faker("images", width = 300))
+#> List of 6
+#>  $ status: chr "OK"
+#>  $ code  : int 200
+#>  $ locale: chr "en_US"
+#>  $ seed  : NULL
+#>  $ total : int 1
+#>  $ data  :List of 1
+#>   ..$ :List of 3
+#>   .. ..$ title      : chr "Est ipsum eos quasi quae."
+#>   .. ..$ description: chr "Blanditiis blanditiis facilis aut laudantium aut praesentium iusto. Ut aut voluptates et. Molestiae praesentium"| __truncated__
+#>   .. ..$ url        : chr "https://picsum.photos/300/480"
 ```
 
 I’ve made a few important choices here:
@@ -195,6 +237,34 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
   )
 }
 str(faker_person("male"))
+#> List of 6
+#>  $ status: chr "OK"
+#>  $ code  : int 200
+#>  $ locale: chr "en_US"
+#>  $ seed  : NULL
+#>  $ total : int 1
+#>  $ data  :List of 1
+#>   ..$ :List of 10
+#>   .. ..$ id       : int 1
+#>   .. ..$ firstname: chr "Lenny"
+#>   .. ..$ lastname : chr "Spencer"
+#>   .. ..$ email    : chr "alvah.murray@lubowitz.org"
+#>   .. ..$ phone    : chr "+13462234861"
+#>   .. ..$ birthday : chr "2002-02-06"
+#>   .. ..$ gender   : chr "male"
+#>   .. ..$ address  :List of 10
+#>   .. .. ..$ id            : int 1
+#>   .. .. ..$ street        : chr "20764 Zola Locks"
+#>   .. .. ..$ streetName    : chr "Jade Expressway"
+#>   .. .. ..$ buildingNumber: chr "5720"
+#>   .. .. ..$ city          : chr "Elizaton"
+#>   .. .. ..$ zipcode       : chr "23143"
+#>   .. .. ..$ country       : chr "Australia"
+#>   .. .. ..$ country_code  : chr "AU"
+#>   .. .. ..$ latitude      : num -51
+#>   .. .. ..$ longitude     : num 17.2
+#>   .. ..$ website  : chr "http://crona.info"
+#>   .. ..$ image    : chr "http://placeimg.com/640/480/people"
 ```
 
 We could make it more user friendly by checking the input types, and
@@ -241,6 +311,14 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
   )
 }
 faker_person("male", quantity = 5)
+#> # A tibble: 5 × 4
+#>   firstname lastname   email                   gender
+#>   <chr>     <chr>      <chr>                   <chr> 
+#> 1 Reynold   Flatley    lzieme@langworth.com    male  
+#> 2 Bryon     Cartwright hyundt@beier.com        male  
+#> 3 Dino      West       littel.bryce@rempel.org male  
+#> 4 Valentin  Becker     wwolff@gmail.com        male  
+#> 5 Monte     Steuber    ernser.clair@gmail.com  male
 ```
 
 The next steps would be to export and document this function; I’ll leave
@@ -255,137 +333,17 @@ typically with an API key or a token. And even if you plan to require
 your users to supply this information, you’ll still need to record your
 own credentials in order to test your own package.
 
-This system described below is likely to be overkill if you have one
-secret that only needs to be shared in a couple of places: you can just
-put it in your `.Renviron` and access it with
-[`Sys.getenv()`](https://rdrr.io/r/base/Sys.getenv.html). But you will
-probably accumulate more secrets over time, and you’ll need to figure
-out how to share them with other people and other computers, so I think
-spending a little time to understand this system and set up it for your
-package will pay off in the long term.
-
-### Basics
-
-httr2 provides
-[`secret_encrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-and
-[`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-to scramble secrets so that you can include them in your public source
-code without worrying that others can read them. There are three basic
-steps to this process:
-
-1.  You create an **encryption** key with
-    [`secret_make_key()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-    that is used to scramble and descramble secrets using symmetric
-    cryptography:
-
-    ``` r
-
-    key <- secret_make_key()
-    key
-    #> [1] "jK3witHzI2TEHlFb8hM4yA"
-    ```
-
-    (Note that
-    [`secret_make_key()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-    uses a cryptographically secure random number generator provided by
-    OpenSSL; it is not affected by R’s RNG settings, and there’s no way
-    to make it reproducible.)
-
-2.  You scramble your secrets with
-    [`secret_encrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-    and store the resulting text directly in the source code of your
-    package:
-
-    ``` r
-
-    secret_scrambled <- secret_encrypt("secret I need to work with an API", key)
-    secret_scrambled
-    #> [1] "XuTdoEsoq1S--SF7khPqabF9-cK4Cw2mBRkDJULbz5AcOMfW3ZBjgRjA6MruaUaxUA"
-    ```
-
-3.  When needed, you descramble the secret using
-    [`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md):
-
-    ``` r
-
-    secret_decrypt(secret_scrambled, key)
-    #> [1] "secret I need to work with an API"
-    ```
-
-### Package keys and secrets
-
-You can create any number of encryption keys, but I highly recommend
-that you create one key per package, which I’ll call the **package**
-key. In this section, I’ll show you how to store that key so that you
-(and your automated tests) can use it, but no one else can.
-
-httr2 is built around the notion that this key should live in an
-environment variable. So the first step is to make your package key
-available on your local development machine by adding a line to your
-your user-level `.Renviron` (which you can easily open with
-`usethis::edit_r_environ()`):
-
-    YOURPACKAGE_KEY=key_you_generated_with_secret_make_key
-
-Now (after you restart R), you’ll be able to take advantage of a special
-[`secret_encrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-and
-[`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-feature: the `key` argument can be the name of an environment variable,
-instead of the encryption key itself. In fact, this is most natural
-usage.
-
-``` r
-
-secret_scrambled <- secret_encrypt("secret I need to work with an API", "YOURPACKAGE_KEY")
-secret_scrambled
-#> [1] "UAsRfYzgHMw-C56CFX42UVZBuLFh3ZycDb3e_vukx5L0N0oyZMgVgWqn_qplTTtPVQ"
-secret_decrypt(secret_scrambled, "YOURPACKAGE_KEY")
-#> [1] "secret I need to work with an API"
-```
-
-You’ll also need to make the key available in your GitHub Actions (both
-check and pkgdown) so your automated tests can use it. This requires two
-steps:
-
-1.  Add the key to your [repository
-    secrets](https://docs.github.com/en/actions/reference/encrypted-secrets).
-
-2.  Share the key with the workflows that need it by adding a line to
-    the appropriate workflow:
-
-    ``` yaml
-        env:
-          YOURPACKAGE_KEY: ${{ secrets.YOURPACKAGE_KEY }}
-    ```
-
-    You can see how httr2 does it in [its GitHub
-    workflow](https://github.com/r-lib/httr2/blob/master/.github/workflows/R-CMD-check.yaml).
-
-Other continuous integration platforms will offer similar ways to make a
-key available as a secure environment variable.
-
-### When the package key isn’t available
-
-There are a few important cases where your code won’t have access to
-your package key: on CRAN, on the personal machines of external
-contributors, and in automated checks on their PRs. So if you want to
-share your package on CRAN or make it easy for others to contribute, you
-need to make sure that your examples, vignettes, and tests all work
-without error:
-
-- In vignettes, you can run
-  `knitr::opts_chunk(eval = secret_has_key("YOURPACKAGE_KEY"))` so that
-  chunks are only evaluated if your key is available.
-
-- In examples, you can surround code blocks that require your key with
-  `if (httr2::secret_has_key("YOURPACKAGE_KEY")) {}`
-
-- You don’t need to do anything in tests because when
-  [`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-  is run by testthat, it will automatically `skip()` the test if the key
-  isn’t available.
+httr2 provides a system for managing secrets so they don’t leak into
+your code, your console output, or saved objects; you can read all about
+it in the [managing
+secrets](https://httr2.r-lib.org/articles/secrets.html) article. In this
+vignette, we’ll use the two simplest pieces: env vars to store
+credentials, and
+[`secret_encrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)/[`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
+(described in [encrypting secrets in a
+package](https://httr2.r-lib.org/articles/secrets.html#encrypting-secrets-in-a-package))
+to make a testing credential available to you and your CI without
+sharing it with your users.
 
 ## NYTimes Books API
 

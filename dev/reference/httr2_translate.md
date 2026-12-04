@@ -7,7 +7,11 @@ doesn't use R, or for handing off to another tool.
 ## Usage
 
 ``` r
-httr2_translate(req, obfuscated = c("redact", "reveal"))
+httr2_translate(
+  req,
+  secrets = c("redact", "reveal"),
+  obfuscated = deprecated()
+)
 ```
 
 ## Arguments
@@ -17,12 +21,21 @@ httr2_translate(req, obfuscated = c("redact", "reveal"))
   A httr2 [request](https://httr2.r-lib.org/dev/reference/request.md)
   object.
 
+- secrets:
+
+  What to do with secrets (e.g.
+  [`obfuscated()`](https://httr2.r-lib.org/dev/reference/obfuscate.md)
+  values) that can be present in JSON, form, and multipart bodies?
+
+  - `"remove"` (the default) replaces them with `NULL`.
+
+  - `"redact"` replaces them with `<REDACTED>`.
+
+  - `"reveal"` reveals them.
+
 - obfuscated:
 
-  Form and JSON bodies can contain
-  [obfuscated](https://httr2.r-lib.org/dev/reference/obfuscate.md)
-  values. This argument controls what happens to them: should they be
-  removed, redacted, or revealed.
+  **\[deprecated\]** Use `secrets` instead.
 
 ## Value
 
@@ -56,7 +69,7 @@ request("https://httpbin.org/post") |>
 # Secrets are redacted by default, but can be revealed
 request("https://example.com") |>
   req_headers_redacted(Authorization = "secret") |>
-  httr2_translate(obfuscated = "reveal")
+  httr2_translate(secrets = "reveal")
 #> curl https://example.com \
 #>   --header 'Authorization: secret' \
 #>   --location \

@@ -29,6 +29,7 @@ directly."><meta property="og:image" content="https://httr2.r-lib.org/logo.png">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/wrapping-apis.html">Wrapping APIs</a></li>
     <li><a class="dropdown-item" href="../articles/oauth.html">OAuth</a></li>
+    <li><a class="dropdown-item" href="../articles/secrets.html">Managing secrets</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -77,7 +78,8 @@ directly.</p>
 
 
 <dt id="arg-token">token<a class="anchor" aria-label="anchor" href="#arg-token"></a></dt>
-<dd><p>A bearer token.</p></dd>
+<dd><p>A bearer token. Can be a string or a secret
+(see <code><a href="secret_value.html">secret_value()</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -101,8 +103,8 @@ with OAuth 2.0.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Body</span>: empty</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># httr2 does its best to redact the Authorization header so that you don't</span></span></span>
-<span class="r-in"><span><span class="co"># accidentally reveal confidential data. Use `redact_headers` to reveal it:</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">req</span>, redact_headers <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># accidentally reveal confidential data. Use `secrets` to reveal it:</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">req</span>, secrets <span class="op">=</span> <span class="st">"reveal"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;httr2_request&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">GET</span> http://example.com</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Headers:</span></span>

@@ -110,6 +110,11 @@ secret_has_key(key)
     provides for setting env vars. Make sure to carefully inspect the
     test output to check that the skips have actually gone away.
 
+## See also
+
+[Managing secrets](https://httr2.r-lib.org/articles/secrets.html) for a
+full overview of how httr2 helps you keep credentials safe.
+
 ## Examples
 
 ``` r
@@ -194,7 +199,7 @@ Sys.setenv("MY_KEY" = key)
 
 x <- secret_encrypt("This is a secret", "MY_KEY")
 x
-#> [1] "Am67QlGSj3HHKnl3NkijvaHwZ-ffJXt-uUROWsSbxDY"
+#> [1] "bb9_pEAGIKnZne1fWbO3SLLzMhfVcy21yqe07qJIhAo"
 secret_decrypt(x, "MY_KEY")
 #> [1] "This is a secret"
 ```

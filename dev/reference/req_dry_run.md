@@ -12,7 +12,8 @@ the magic of
 req_dry_run(
   req,
   quiet = FALSE,
-  redact_headers = TRUE,
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated(),
   testing_headers = is_testing(),
   pretty_json = getOption("httr2_pretty_json", TRUE)
 )
@@ -29,11 +30,19 @@ req_dry_run(
 
   If `TRUE` doesn't print anything.
 
+- secrets:
+
+  What to do with
+  [secrets](https://httr2.r-lib.org/dev/reference/secret_value.md) in
+  headers and the body?
+
+  - `"redact"` (the default) replaces them with `<REDACTED>`.
+
+  - `"reveal"` shows their values.
+
 - redact_headers:
 
-  Redact confidential data in the headers? Currently redacts the
-  contents of the Authorization header to prevent you from accidentally
-  leaking credentials when debugging/reprexing.
+  **\[deprecated\]** Use `secrets` instead.
 
 - testing_headers:
 
@@ -93,8 +102,8 @@ req |> req_dry_run()
 #> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
 #> 
 
-# if you need to see it, use redact_headers = FALSE
-req |> req_dry_run(redact_headers = FALSE)
+# if you need to see it, use secrets = "reveal"
+req |> req_dry_run(secrets = "reveal")
 #> GET / HTTP/1.1
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd

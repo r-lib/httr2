@@ -60,7 +60,8 @@ req_body_multipart(.req, ...)
 
 - data:
 
-  Data to include in body.
+  Data to include in body. Elements can be secrets; see the secrets
+  section below.
 
 - auto_unbox:
 
@@ -81,15 +82,15 @@ req_body_multipart(.req, ...)
   Name-data pairs used to send data in the body.
 
   - For `req_body_form()`, the values must be strings (or things easily
-    coerced to strings). Vectors are converted to strings using the
-    value of `.multi`.
+    coerced to strings) or secrets. Vectors are converted to strings
+    using the value of `.multi`.
 
-  - For `req_body_multipart()` the values must be strings or objects
-    produced by
+  - For `req_body_multipart()` the values must be strings, secrets, or
+    objects produced by
     [`curl::form_file()`](https://rdrr.io/pkg/curl/man/multipart.html)/[`curl::form_data()`](https://rdrr.io/pkg/curl/man/multipart.html).
 
   - For `req_body_json_modify()`, any simple data made from atomic
-    vectors and lists.
+    vectors and lists, including secrets.
 
   `req_body_json()` uses this argument differently; it takes additional
   arguments passed on to
@@ -117,6 +118,16 @@ req_body_multipart(.req, ...)
 A modified HTTP
 [request](https://httr2.r-lib.org/dev/reference/request.md).
 
+## Secrets
+
+`req_body_json()`, `req_body_json_modify()`, `req_body_form()`, and
+`req_body_multipart()` accept secrets (see
+[`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md))
+in the body data; for `req_body_json()` they can appear at any depth of
+the list. Secrets are resolved only when the request is performed and
+are redacted everywhere the request is displayed. Secrets can't be used
+in raw, string, or file bodies.
+
 ## Examples
 
 ``` r
@@ -132,7 +143,7 @@ req |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 28
 #> content-type: application/x-www-form-urlencoded
-#> host: 127.0.0.1:44291
+#> host: 127.0.0.1:37255
 #> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
 #> 
 #> x=A%20simple%20text%20string
@@ -145,7 +156,7 @@ req |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 28
 #> content-type: application/json
-#> host: 127.0.0.1:44291
+#> host: 127.0.0.1:37255
 #> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
 #> 
 #> {
@@ -160,7 +171,7 @@ req |>
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 20
-#> host: 127.0.0.1:44291
+#> host: 127.0.0.1:37255
 #> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
 #> 
 #> <20 bytes>
@@ -177,7 +188,7 @@ req |>
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 12
-#> host: 127.0.0.1:44291
+#> host: 127.0.0.1:37255
 #> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
 #> 
 #> <12 bytes>
@@ -191,13 +202,13 @@ req |>
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 334
-#> content-type: multipart/form-data; boundary=------------------------w1nl7V7958x1uvObsgGUj1
-#> host: 127.0.0.1:44291
+#> content-type: multipart/form-data; boundary=------------------------O68l3RMFyYRhdwitFtcduG
+#> host: 127.0.0.1:37255
 #> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
 #> 
-#> --------------------------w1nl7V7958x1uvObsgGUj1
+#> --------------------------O68l3RMFyYRhdwitFtcduG
 
-#> Content-Disposition: form-data; name="a"; filename="file18f338cf56e1"
+#> Content-Disposition: form-data; name="a"; filename="file1bfc22602f01"
 
 #> Content-Type: application/octet-stream
 
@@ -211,7 +222,7 @@ req |>
 #> f
 #> 
 
-#> --------------------------w1nl7V7958x1uvObsgGUj1
+#> --------------------------O68l3RMFyYRhdwitFtcduG
 
 #> Content-Disposition: form-data; name="b"
 
@@ -219,7 +230,38 @@ req |>
 
 #> some data
 
-#> --------------------------w1nl7V7958x1uvObsgGUj1--
+#> --------------------------O68l3RMFyYRhdwitFtcduG--
 
 #> 
+
+# Secrets are resolved when the request is performed and are redacted
+# everywhere the request is displayed:
+password <- secret_envvar("PASSWORD")
+req |>
+  req_body_form(user = "hadley", password = password) |>
+  req_dry_run()
+#> POST /post HTTP/1.1
+#> accept: */*
+#> accept-encoding: deflate, gzip, br, zstd
+#> content-length: 61
+#> content-type: application/x-www-form-urlencoded
+#> host: 127.0.0.1:37255
+#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> 
+#> user=hadley&password=%3CREDACTED%20%28env%3A%20PASSWORD%29%3E
+req |>
+  req_body_json(list(user = "hadley", password = password)) |>
+  req_dry_run()
+#> POST /post HTTP/1.1
+#> accept: */*
+#> accept-encoding: deflate, gzip, br, zstd
+#> content-length: 57
+#> content-type: application/json
+#> host: 127.0.0.1:37255
+#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> 
+#> {
+#>   "user": "hadley",
+#>   "password": "<REDACTED (env: PASSWORD)>"
+#> }
 ```
