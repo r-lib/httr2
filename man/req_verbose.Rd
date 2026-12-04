@@ -11,7 +11,8 @@ req_verbose(
   body_req = FALSE,
   body_resp = FALSE,
   info = FALSE,
-  redact_headers = TRUE
+  secrets = c("redact", "reveal"),
+  redact_headers = deprecated()
 )
 }
 \arguments{
@@ -26,9 +27,17 @@ each "chunk".}
 \item{info}{Show informational text from curl? This is mainly useful
 for debugging https and auth problems, so is disabled by default.}
 
-\item{redact_headers}{Redact confidential data in the headers? Currently
-redacts the contents of the Authorization header to prevent you from
-accidentally leaking credentials when debugging/reprexing.}
+\item{secrets}{What to do with \link[=secret_value]{secrets} in headers and the
+request body?
+\itemize{
+\item \code{"redact"} (the default) replaces them with \verb{<REDACTED>}. Secret values
+in the request body are matched in their raw, URL-encoded, and
+JSON-escaped forms, so the rest of the body is shown exactly as sent.
+\item \code{"reveal"} shows their values.
+}}
+
+\item{redact_headers}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{secrets}
+instead.}
 }
 \value{
 A modified HTTP \link{request}.

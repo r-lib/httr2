@@ -12,6 +12,17 @@ secret_freeze <- function(x) {
   }
 }
 
+# Does `x` contain any secrets, at any depth?
+has_secrets <- function(x) {
+  if (is_secret(x)) {
+    TRUE
+  } else if (is.list(x)) {
+    any(vapply(x, has_secrets, logical(1)))
+  } else {
+    FALSE
+  }
+}
+
 # Recursively resolve every secret in `x`
 secrets_resolve <- function(x, handle = "reveal") {
   if (is_secret(x)) {

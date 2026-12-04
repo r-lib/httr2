@@ -71,6 +71,72 @@ test_that("response json is automatically prettified", {
   expect_snapshot(. <- req_perform(req))
 })
 
+test_that("request body secrets are redacted by default", {
+  skip_on_ci()
+  skip_on_cran()
+
+  req <- request(example_url("/post")) |>
+    req_verbose_test() |>
+    req_body_json(list(user = "hadley", password = secret_value("s3cret"))) |>
+    req_verbose(body_req = TRUE, header_req = FALSE, header_resp = FALSE)
+
+  expect_snapshot(. <- req_perform(req))
+})
+
+test_that("form body secrets are redacted by default", {
+  skip_on_ci()
+  skip_on_cran()
+
+  req <- request(example_url("/post")) |>
+    req_verbose_test() |>
+    req_body_form(user = "hadley", password = secret_value("s3cret")) |>
+    req_verbose(body_req = TRUE, header_req = FALSE, header_resp = FALSE)
+
+  expect_snapshot(. <- req_perform(req))
+})
+
+test_that("multipart bodies with secrets are redacted", {
+  skip_on_ci()
+  skip_on_cran()
+
+  req <- request(example_url("/post")) |>
+    req_verbose_test() |>
+    req_body_multipart(user = "hadley", password = secret_value("s3cret")) |>
+    req_verbose(body_req = TRUE, header_req = FALSE, header_resp = FALSE)
+
+  expect_snapshot(
+    . <- req_perform(req),
+    transform = function(lines) gsub("[0-9a-zA-Z]{12,}", "<boundary>", lines)
+  )
+})
+
+test_that("request body secrets can be revealed with explicit opt-in", {
+  skip_on_ci()
+  skip_on_cran()
+
+  req <- request(example_url("/post")) |>
+    req_verbose_test() |>
+    req_body_json(list(user = "hadley", password = secret_value("s3cret"))) |>
+    req_verbose(
+      body_req = TRUE,
+      header_req = FALSE,
+      header_resp = FALSE,
+      secrets = "reveal"
+    )
+
+  expect_snapshot(. <- req_perform(req))
+})
+
+test_that("secret needles cover json and url encodings", {
+  needles <- body_secret_needles(list(pwd = secret_value('p@"s s')))
+  expect_true(all(c('p@"s s', "p%40%22s%20s", 'p@\\"s s') %in% needles))
+})
+
+test_that("redact_headers is deprecated", {
+  req <- request("http://example.com")
+  expect_snapshot(. <- req_verbose(req, redact_headers = TRUE))
+})
+
 test_that("request json is automatically prettified", {
   skip_on_ci()
   skip_on_cran()
