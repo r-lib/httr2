@@ -97,26 +97,25 @@ resp <- request("https://httr2.r-lib.org") |>
 #> <- HTTP/2 200 
 #> <- server: GitHub.com
 #> <- content-type: text/html; charset=utf-8
-#> <- x-origin-cache: HIT
-#> <- last-modified: Fri, 04 Dec 2026 20:10:08 GMT
+#> <- last-modified: Fri, 04 Dec 2026 20:16:40 GMT
 #> <- access-control-allow-origin: *
-#> <- etag: W/"6b131e20-4c24"
-#> <- expires: Fri, 04 Dec 2026 20:25:17 GMT
+#> <- etag: W/"6b131fa8-4c24"
+#> <- expires: Fri, 04 Dec 2026 20:36:56 GMT
 #> <- cache-control: max-age=600
 #> <- content-encoding: gzip
 #> <- x-proxy-cache: MISS
-#> <- x-github-request-id: 84CE:29CCB7:392BA7:3D5C28:6B131F55
+#> <- x-github-request-id: 670C:2FFBC6:1DD476:24437D:6B13220F
 #> <- x-github-edge-region: iad
 #> <- accept-ranges: bytes
-#> <- date: Fri, 04 Dec 2026 20:15:40 GMT
+#> <- date: Fri, 04 Dec 2026 20:27:10 GMT
 #> <- via: 1.1 varnish
-#> <- age: 23
-#> <- x-served-by: cache-dfw-kdfw8210160-DFW
+#> <- age: 14
+#> <- x-served-by: cache-dfw-kdfw8210144-DFW
 #> <- x-cache: HIT
 #> <- x-cache-hits: 1
-#> <- x-timer: S1796415340.324855,VS0,VE2
+#> <- x-timer: S1796416030.168764,VS0,VE2
 #> <- vary: Accept-Encoding
-#> <- x-fastly-request-id: 126cf34bfc416a97b487a8a9e83f8b2396984aeb
+#> <- x-fastly-request-id: cbb420cfe87d888a5a4f9cfbb7687cdc02bf03f6
 #> <- content-length: 4860
 #> <- 
 
@@ -132,26 +131,25 @@ resp <- request("https://httr2.r-lib.org") |>
 #> <- HTTP/2 200 
 #> <- server: GitHub.com
 #> <- content-type: text/html; charset=utf-8
-#> <- x-origin-cache: HIT
-#> <- last-modified: Fri, 04 Dec 2026 20:10:08 GMT
+#> <- last-modified: Fri, 04 Dec 2026 20:16:40 GMT
 #> <- access-control-allow-origin: *
-#> <- etag: W/"6b131e20-4c24"
-#> <- expires: Fri, 04 Dec 2026 20:25:17 GMT
+#> <- etag: W/"6b131fa8-4c24"
+#> <- expires: Fri, 04 Dec 2026 20:36:56 GMT
 #> <- cache-control: max-age=600
 #> <- content-encoding: gzip
 #> <- x-proxy-cache: MISS
-#> <- x-github-request-id: 84CE:29CCB7:392BA7:3D5C28:6B131F55
+#> <- x-github-request-id: 670C:2FFBC6:1DD476:24437D:6B13220F
 #> <- x-github-edge-region: iad
 #> <- accept-ranges: bytes
-#> <- date: Fri, 04 Dec 2026 20:15:40 GMT
+#> <- date: Fri, 04 Dec 2026 20:27:10 GMT
 #> <- via: 1.1 varnish
-#> <- age: 23
-#> <- x-served-by: cache-dfw-kdfw8210160-DFW
+#> <- age: 14
+#> <- x-served-by: cache-dfw-kdfw8210144-DFW
 #> <- x-cache: HIT
 #> <- x-cache-hits: 2
-#> <- x-timer: S1796415340.350988,VS0,VE1
+#> <- x-timer: S1796416030.186488,VS0,VE0
 #> <- vary: Accept-Encoding
-#> <- x-fastly-request-id: 857284e74b187f65ee7c1acbc64fbde0340468cf
+#> <- x-fastly-request-id: 67e42e6fabd0a3ec9c120af1d90c886d89b91f64
 #> <- content-length: 4860
 #> <- 
 ```

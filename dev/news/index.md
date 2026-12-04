@@ -21,6 +21,12 @@
   `"drop"` value is deprecated in favour of `"remove"`, so that all
   secret-handling arguments use the same values
   ([\#917](https://github.com/r-lib/httr2/issues/917)).
+- [`req_perform_stream()`](https://httr2.r-lib.org/dev/reference/req_perform_stream.md)
+  is now fully deprecated (it was soft-deprecated in 1.2.0); use
+  [`req_perform_connection()`](https://httr2.r-lib.org/dev/reference/req_perform_connection.md)
+  instead.
+- [`resp_stream_lines()`](https://httr2.r-lib.org/dev/reference/resp_stream_raw.md)
+  argument `warn` (deprecated in 1.2.3) has been removed.
 - [`req_url_query()`](https://httr2.r-lib.org/dev/reference/req_url.md),
   [`url_modify_query()`](https://httr2.r-lib.org/dev/reference/url_modify.md),
   and
