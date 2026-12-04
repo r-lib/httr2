@@ -101,6 +101,9 @@ secret_decrypt <- function(encrypted, key) {
   enc <- base64_url_decode(encrypted)
   dec <- secret_decrypt_raw(enc, key)
 
+  if (any(dec == 0) || !validUTF8(rawToChar(dec))) {
+    stop_decrypt_failed()
+  }
   rawToChar(dec)
 }
 
@@ -122,9 +125,12 @@ secret_write_rds <- function(x, path, key) {
 secret_read_rds <- function(path, key) {
   enc <- readBin(path, "raw", file.size(path))
   dec_cmp <- secret_decrypt_raw(enc, key)
-  dec <- memDecompress(dec_cmp, "bzip2")
 
-  unserialize(dec)
+  call <- current_env()
+  withCallingHandlers(
+    unserialize(memDecompress(dec_cmp, "bzip2")),
+    error = function(cnd) stop_decrypt_failed(call = call)
+  )
 }
 
 #' @export
@@ -178,6 +184,13 @@ secret_decrypt_raw <- function(enc, key, error_call = caller_env()) {
   value <- enc[-(1:16)]
 
   openssl::aes_ctr_decrypt(value, key, iv = iv)
+}
+
+stop_decrypt_failed <- function(call = caller_env()) {
+  cli::cli_abort(
+    c("Failed to decrypt secret.", i = "Is {.arg key} correct?"),
+    call = call
+  )
 }
 
 as_key <- function(x, error_call = caller_env()) {

@@ -17,6 +17,20 @@ test_that("encryption and decryption of object is symmetric", {
   expect_equal(x1, x2)
 })
 
+test_that("decrypting with the wrong key gives informative error", {
+  key1 <- secret_make_key()
+  key2 <- secret_make_key()
+  path <- withr::local_tempfile()
+
+  enc <- secret_encrypt(strrep("Testing 1...2...3...", 5), key1)
+  secret_write_rds(list(1:10, letters), path, key1)
+
+  expect_snapshot(error = TRUE, {
+    secret_decrypt(enc, key2)
+    secret_read_rds(path, key2)
+  })
+})
+
 test_that("encryption and decryption of file is symmetric", {
   key <- secret_make_key()
   path <- withr::local_tempfile(lines = letters)

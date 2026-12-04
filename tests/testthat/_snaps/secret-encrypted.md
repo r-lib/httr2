@@ -1,3 +1,18 @@
+# decrypting with the wrong key gives informative error
+
+    Code
+      secret_decrypt(enc, key2)
+    Condition
+      Error in `secret_decrypt()`:
+      ! Failed to decrypt secret.
+      i Is `key` correct?
+    Code
+      secret_read_rds(path, key2)
+    Condition
+      Error in `secret_read_rds()`:
+      ! Failed to decrypt secret.
+      i Is `key` correct?
+
 # can coerce to a key
 
     Code
