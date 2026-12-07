@@ -23,24 +23,24 @@
 * `req_url_query()`, `url_modify_query()`, and `req_cookies_set()` now error for `obfuscated()` values, which previously sent the ciphertext (#909).
 * `req_verbose()` gains a `secrets` argument (like `req_dry_run()`); by default, secret values in the request body are replaced with `<REDACTED>` (matched in their raw, URL-encoded, and JSON-escaped forms), so `req_perform(verbosity = 2)` and `verbosity = 3` no longer print body secrets in plaintext. Use `secrets = "reveal"` to display the actual values. `redact_headers` is deprecated in favour of `secrets`.
 * `secret_decrypt()` and `secret_read_rds()` now throw an informative error when decryption fails, which usually means you've used the wrong key (#238).
-* `secret_decrypt_file()` now makes the decrypted file read-only, as intended.
+* `secret_decrypt_file()` now makes the decrypted file read-only, as intended (@m-muecke, #879).
 * New `secret_value()` and `secret_envvar()` create secrets: credentials that httr2 resolves only when the request is performed and redacts everywhere it displays them (#917). Secrets (including `obfuscated()` values and zero-argument functions) now work in `req_headers()`, `req_auth_basic()`, `req_auth_bearer_token()`, `req_auth_aws_v4()`, `oauth_client()`, and bodies; an `obfuscated()` header value is no longer sent as ciphertext.
 
 ## Minor improvements and bug fixes
 
-* `req_body_json()` is faster for large bodies: preparing the body no longer re-validates its options for every element of the body (#925).
-* `req_cache()` no longer returns status 304 for revalidated responses, and now respects `Cache-Control: no-store` when it isn't the first directive (#874).
+* `req_body_json()` is faster for large bodies: preparing the body no longer re-validates its options for every element of the body (@kaipingyang, #925).
+* `req_cache()` no longer returns status 304 for revalidated responses, and now respects `Cache-Control: no-store` when it isn't the first directive (@m-muecke, #874).
 * `req_dry_run()` now shows the URL's query string in the printed request line and returns it in the `query` element of its result; previously both omitted it (@wikisqueaks, #868).
-* `req_error()` and `req_retry()` now name the callback in arity errors.
+* `req_error()` and `req_retry()` now name the callback in arity errors (@m-muecke, #881).
 * `req_perform_connection()` now returns as soon as the response headers have been received, rather than waiting for the first bytes of the body (#918).
-* `req_perform_promise()` now observes the request timeout while waiting for a response on an idle socket (#923), starts new requests promptly when another request in the same pool is waiting for a response (including requests submitted from a curl completion callback), resumes polling a pool whose event loop was destroyed (#924), and fails with an informative error if background polling stops after an unexpected error, instead of leaving pending promises to hang silently.
-* `req_perform_sequential()` no longer ignores `mock` when `on_error = "stop"`.
-* `req_url_query()` and `url_modify_query()` now preserve existing query values, including unescaped values supplied with `I()`, when modifying other parameters (#837). They also no longer round numeric query parameters to 7 significant digits (now up to 15), and format each value of a multi-value parameter individually so `c(1.5, 2)` becomes `1.5,2` rather than `1.5,2.0`.
+* `req_perform_promise()` now observes the request timeout while waiting for a response on an idle socket (@JamesHWade, #923), starts new requests promptly when another request in the same pool is waiting for a response (including requests submitted from a curl completion callback), resumes polling a pool whose event loop was destroyed (#924), and fails with an informative error if background polling stops after an unexpected error, instead of leaving pending promises to hang silently.
+* `req_perform_sequential()` no longer ignores `mock` when `on_error = "stop"` (@m-muecke, #888).
+* `req_url_query()` and `url_modify_query()` now preserve existing query values, including unescaped values supplied with `I()`, when modifying other parameters (@Sinkleberg, #837). They also no longer round numeric query parameters to 7 significant digits (now up to 15), and format each value of a multi-value parameter individually so `c(1.5, 2)` becomes `1.5,2` rather than `1.5,2.0` (@m-muecke, #880).
 * `resp_body_multipart()` parses a multipart response body (e.g. `multipart/byteranges`) into a list of responses, one per part (@LTLA, #903).
 * `resp_body_raw()` and friends now read large bodies from `req_perform_connection()` in linear rather than quadratic time (@ptweezy, #901).
 * `resp_check_content_type()` and `resp_body_*()` now show the "Override check with `check_type = FALSE`" hint in content type errors (#904), treat media types as case insensitive, as required by RFC 9110, so `resp_body_json()` no longer errors on a response with `Content-Type: Application/JSON` (@dylanpulver, #871), and accept wildcard subtypes in `valid_types`, e.g. `"multipart/*"` (#903).
-* `resp_check_status()` once again includes `info` in the error message.
-* `resp_raw()` no longer errors on responses without a body.
+* `resp_check_status()` once again includes `info` in the error message (@m-muecke, #877).
+* `resp_raw()` no longer errors on responses without a body (@m-muecke, #882).
 * `resp_stream_aws()` now errors on invalid event streams instead of hanging in an infinite loop, and verifies the prelude and message CRCs of each event, erroring on corrupted messages (#907).
 * `str()` methods for headers, obfuscated strings, and redacted values no longer produce doubled spaces when nested on R 4.7.0 and later, and no longer add a leading space at the top level.
 * `url_query_parse()` now decodes `+` in parameter names as a space and no longer strips quotes or surrounding whitespace, which it previously did because it applied HTTP header parsing rules.
