@@ -66,14 +66,14 @@ resps <- req_perform_parallel(reqs, on_error = "continue")
 resps |> resps_successes()
 #> [[1]]
 #> <httr2_response>
-#> GET http://127.0.0.1:44641/ip
+#> GET http://127.0.0.1:35349/ip
 #> Status: 200 OK
 #> Content-Type: application/json
 #> Body: In memory (27 bytes)
 #> 
 #> [[2]]
 #> <httr2_response>
-#> GET http://127.0.0.1:44641/user-agent
+#> GET http://127.0.0.1:35349/user-agent
 #> Status: 200 OK
 #> Content-Type: application/json
 #> Body: In memory (66 bytes)
@@ -87,7 +87,7 @@ resps |>
 #> [1] "127.0.0.1"
 #> 
 #> $`user-agent`
-#> [1] "httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0"
+#> [1] "httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0"
 #> 
 
 # find requests corresponding to failure responses
@@ -96,7 +96,7 @@ resps |>
   resps_requests()
 #> [[1]]
 #> <httr2_request>
-#> GET http://127.0.0.1:44641/status/404
+#> GET http://127.0.0.1:35349/status/404
 #> Body: empty
 #> 
 #> [[2]]

@@ -64,7 +64,7 @@ req |> req_dry_run()
 #> content-length: 22
 #> content-type: application/json
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> {
 #>   "value": "<REDACTED>"
@@ -74,7 +74,7 @@ req |> httr2_translate()
 #>   --header 'Authorization: <REDACTED>' \
 #>   --header 'Content-Type: application/json' \
 #>   --location \
-#>   --user-agent 'httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0' \
+#>   --user-agent 'httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0' \
 #>   --data '{"value":"<REDACTED>"}'
 ```
 
@@ -99,7 +99,7 @@ req |> req_dry_run(secrets = "reveal")
 #> content-length: 15
 #> content-type: application/json
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> {
 #>   "value": "abc"
@@ -110,7 +110,7 @@ req |> httr2_translate(secrets = "reveal")
 #>   --header 'Authorization: Bearer token123' \
 #>   --header 'Content-Type: application/json' \
 #>   --location \
-#>   --user-agent 'httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0' \
+#>   --user-agent 'httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0' \
 #>   --data '{"value":"abc"}'
 ```
 
@@ -260,7 +260,7 @@ without making it trivially scrapable:
 ``` r
 
 obfuscate("my-super-secret-token")
-#> obfuscated("5dTDQQZBHboaliht866oXmVTEG2l-StHpE8UeS0dMpZ2m28QxA")
+#> obfuscated("rPtFi6hPaS7B0dojyI9eExGbayalw1_bi-zm8ZKpn5q-SElVKA")
 ```
 
 You then copy and paste the
@@ -294,7 +294,7 @@ can read them.
     ``` r
 
     secret_make_key()
-    #> [1] "A6ARgFaFvHtzRM0yNQVl-Q"
+    #> [1] "AWG5IgSZlyYTsC7Noj7yOg"
     ```
 
     (Note that
@@ -321,7 +321,7 @@ can read them.
 
     secret_scrambled <- secret_encrypt("secret I need to work with an API", "YOURPACKAGE_KEY")
     secret_scrambled
-    #> [1] "biPHusc3Zn74LsPMmf99MWMCInCG7NKbEppuQTCIbTYJk3jiX4dJC122SJC4b2eWkw"
+    #> [1] "qckqEaO_V4zRPtBeSiyig4RSAegc21HhxA9AXpnK5tchtMkBv0oOlXDdQsZGHpSHFg"
     secret_decrypt(secret_scrambled, "YOURPACKAGE_KEY")
     #> [1] "secret I need to work with an API"
     ```
@@ -381,14 +381,14 @@ req |> req_dry_run()
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> x-api-key: <REDACTED>
 req |> req_dry_run(secrets = "reveal")
 #> GET / HTTP/1.1
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> x-api-key: my-testing-api-key
 ```
 

@@ -257,15 +257,13 @@ own credentials in order to test your own package.
 
 httr2 provides a system for managing secrets so they don’t leak into
 your code, your console output, or saved objects; you can read all about
-it in the [managing
-secrets](https://httr2.r-lib.org/articles/secrets.html) article. In this
+it in the managing secrets article (`vignette("secrets")`). In this
 vignette, we’ll use the two simplest pieces: env vars to store
 credentials, and
 [`secret_encrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)/[`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-(described in [encrypting secrets in a
-package](https://httr2.r-lib.org/articles/secrets.html#encrypting-secrets-in-a-package))
-to make a testing credential available to you and your CI without
-sharing it with your users.
+(described in the “Encrypting secrets in a package” section of that
+article) to make a testing credential available to you and your CI
+without sharing it with your users.
 
 ## NYTimes Books API
 

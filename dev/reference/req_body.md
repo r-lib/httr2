@@ -143,8 +143,8 @@ req |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 28
 #> content-type: application/x-www-form-urlencoded
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> x=A%20simple%20text%20string
 
@@ -156,8 +156,8 @@ req |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 28
 #> content-type: application/json
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> {
 #>   "x": "A simple text string"
@@ -171,8 +171,8 @@ req |>
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 20
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> <20 bytes>
 
@@ -188,8 +188,8 @@ req |>
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 12
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> <12 bytes>
 
@@ -202,13 +202,13 @@ req |>
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 334
-#> content-type: multipart/form-data; boundary=------------------------kZubhRr1jqS7pYFPOnUqiZ
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> content-type: multipart/form-data; boundary=------------------------kqzPibFCWPgaWTP3nl6aUX
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
-#> --------------------------kZubhRr1jqS7pYFPOnUqiZ
+#> --------------------------kqzPibFCWPgaWTP3nl6aUX
 
-#> Content-Disposition: form-data; name="a"; filename="file1bf32d81e2f4"
+#> Content-Disposition: form-data; name="a"; filename="file1cc75a642433"
 
 #> Content-Type: application/octet-stream
 
@@ -222,7 +222,7 @@ req |>
 #> f
 #> 
 
-#> --------------------------kZubhRr1jqS7pYFPOnUqiZ
+#> --------------------------kqzPibFCWPgaWTP3nl6aUX
 
 #> Content-Disposition: form-data; name="b"
 
@@ -230,7 +230,7 @@ req |>
 
 #> some data
 
-#> --------------------------kZubhRr1jqS7pYFPOnUqiZ--
+#> --------------------------kqzPibFCWPgaWTP3nl6aUX--
 
 #> 
 
@@ -245,8 +245,8 @@ req |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 61
 #> content-type: application/x-www-form-urlencoded
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> user=hadley&password=%3CREDACTED%20%28env%3A%20PASSWORD%29%3E
 req |>
@@ -257,8 +257,8 @@ req |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> content-length: 57
 #> content-type: application/json
-#> host: 127.0.0.1:44641
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> host: 127.0.0.1:35349
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 #> {
 #>   "user": "hadley",

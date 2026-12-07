@@ -217,7 +217,7 @@ your client specification.
 ``` r
 
 obfuscate("secret")
-#> obfuscated("c2lYvvMyxSg8tqR_QQDv6y4zuF7e_A")
+#> obfuscated("PU-YAWfzPhkLpvqCPxPAEMTOb7kTMQ")
 ```
 
 Here’s what a complete client specification for GitHub looks like, using
@@ -239,8 +239,7 @@ pretty sure it’d be easy for you to just create your own app on GitHub.
 
 To learn more about the other kinds of secrets httr2 supports and how to
 keep credentials out of your code, console output, and saved objects,
-see the [managing
-secrets](https://httr2.r-lib.org/articles/secrets.html) article.
+see `vignette("secrets")`.
 
 ### Packaging
 

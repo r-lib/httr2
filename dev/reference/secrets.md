@@ -112,8 +112,8 @@ secret_has_key(key)
 
 ## See also
 
-[Managing secrets](https://httr2.r-lib.org/articles/secrets.html) for a
-full overview of how httr2 helps you keep credentials safe.
+`vignette("secrets")` for a full overview of how httr2 helps you keep
+credentials safe.
 
 ## Examples
 
@@ -199,7 +199,7 @@ Sys.setenv("MY_KEY" = key)
 
 x <- secret_encrypt("This is a secret", "MY_KEY")
 x
-#> [1] "RXNA7hrWofLynbZw7nYkfEhd_4QtH43QEneBBLyRdlE"
+#> [1] "zz_lketCArE5NgUda7eMMe2GAcmFLBJ5DU778AhAXxY"
 secret_decrypt(x, "MY_KEY")
 #> [1] "This is a secret"
 ```

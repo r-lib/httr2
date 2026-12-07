@@ -35,7 +35,7 @@ request("http://example.com") |> req_dry_run()
 #> accept: */*
 #> accept-encoding: deflate, gzip, br, zstd
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.1.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
 #> 
 
 request("http://example.com") |> req_user_agent("MyString") |> req_dry_run()

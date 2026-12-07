@@ -305,13 +305,13 @@ your users to supply this information, you’ll still need to record your
 own credentials in order to test your own package.</p>
 <p>httr2 provides a system for managing secrets so they don’t leak into
 your code, your console output, or saved objects; you can read all about
-it in the <a href="https://httr2.r-lib.org/articles/secrets.html">managing
-secrets</a> article. In this vignette, we’ll use the two simplest
-pieces: env vars to store credentials, and
+it in the managing secrets article (<code>vignette("secrets")</code>).
+In this vignette, we’ll use the two simplest pieces: env vars to store
+credentials, and
 <code><a href="../reference/secrets.html">secret_encrypt()</a></code>/<code><a href="../reference/secrets.html">secret_decrypt()</a></code> (described
-in <a href="https://httr2.r-lib.org/articles/secrets.html#encrypting-secrets-in-a-package">encrypting
-secrets in a package</a>) to make a testing credential available to you
-and your CI without sharing it with your users.</p>
+in the “Encrypting secrets in a package” section of that article) to
+make a testing credential available to you and your CI without sharing
+it with your users.</p>
 </div>
 <div class="section level2">
 <h2 id="nytimes-books-api">NYTimes Books API<a class="anchor" aria-label="anchor" href="#nytimes-books-api"></a>
