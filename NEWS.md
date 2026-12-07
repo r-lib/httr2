@@ -12,6 +12,7 @@
 
 ## Secrets and security
 
+* New `vignette("secrets")` explains how to manage secrets securely, covering environment variables (`.Renviron` vs keyring) and how httr2 keeps secrets obfuscated until they're needed (#920).
 * The on-disk OAuth token cache (used by `req_oauth_*(cache_disk = TRUE)`) now creates its directories with mode `700` and token files with mode `600` so that cached tokens are not readable by other users on the same machine.
 * OAuth token cache keys now include the flow parameters that affect the resulting token (e.g. `scope` and, for `req_oauth_token_exchange()`, the subject token and other exchange parameters), so a token cached for one set of parameters is no longer reused for another (#906).
 * Requests saved to disk and reloaded now error when performed if a `secret_value()` header was dropped, instead of silently sending the request without the header; `req_get_headers(req, "reveal")` also errors for dropped values instead of silently omitting them.
