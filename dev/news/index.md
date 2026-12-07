@@ -103,7 +103,9 @@
   means you’ve used the wrong key
   ([\#238](https://github.com/r-lib/httr2/issues/238)).
 - [`secret_decrypt_file()`](https://httr2.r-lib.org/dev/reference/secrets.md)
-  now makes the decrypted file read-only, as intended.
+  now makes the decrypted file read-only, as intended
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#879](https://github.com/r-lib/httr2/issues/879)).
 - New
   [`secret_value()`](https://httr2.r-lib.org/dev/reference/secret_value.md)
   and
@@ -128,11 +130,13 @@
 - [`req_body_json()`](https://httr2.r-lib.org/dev/reference/req_body.md)
   is faster for large bodies: preparing the body no longer re-validates
   its options for every element of the body
-  ([\#925](https://github.com/r-lib/httr2/issues/925)).
+  ([@kaipingyang](https://github.com/kaipingyang),
+  [\#925](https://github.com/r-lib/httr2/issues/925)).
 - [`req_cache()`](https://httr2.r-lib.org/dev/reference/req_cache.md) no
   longer returns status 304 for revalidated responses, and now respects
   `Cache-Control: no-store` when it isn’t the first directive
-  ([\#874](https://github.com/r-lib/httr2/issues/874)).
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#874](https://github.com/r-lib/httr2/issues/874)).
 - [`req_dry_run()`](https://httr2.r-lib.org/dev/reference/req_dry_run.md)
   now shows the URL’s query string in the printed request line and
   returns it in the `query` element of its result; previously both
@@ -141,33 +145,40 @@
 - [`req_error()`](https://httr2.r-lib.org/dev/reference/req_error.md)
   and
   [`req_retry()`](https://httr2.r-lib.org/dev/reference/req_retry.md)
-  now name the callback in arity errors.
+  now name the callback in arity errors
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#881](https://github.com/r-lib/httr2/issues/881)).
 - [`req_perform_connection()`](https://httr2.r-lib.org/dev/reference/req_perform_connection.md)
   now returns as soon as the response headers have been received, rather
   than waiting for the first bytes of the body
   ([\#918](https://github.com/r-lib/httr2/issues/918)).
 - [`req_perform_promise()`](https://httr2.r-lib.org/dev/reference/req_perform_promise.md)
   now observes the request timeout while waiting for a response on an
-  idle socket ([\#923](https://github.com/r-lib/httr2/issues/923)),
-  starts new requests promptly when another request in the same pool is
-  waiting for a response (including requests submitted from a curl
-  completion callback), resumes polling a pool whose event loop was
-  destroyed ([\#924](https://github.com/r-lib/httr2/issues/924)), and
-  fails with an informative error if background polling stops after an
-  unexpected error, instead of leaving pending promises to hang
-  silently.
+  idle socket ([@JamesHWade](https://github.com/JamesHWade),
+  [\#923](https://github.com/r-lib/httr2/issues/923)), starts new
+  requests promptly when another request in the same pool is waiting for
+  a response (including requests submitted from a curl completion
+  callback), resumes polling a pool whose event loop was destroyed
+  ([\#924](https://github.com/r-lib/httr2/issues/924)), and fails with
+  an informative error if background polling stops after an unexpected
+  error, instead of leaving pending promises to hang silently.
 - [`req_perform_sequential()`](https://httr2.r-lib.org/dev/reference/req_perform_sequential.md)
-  no longer ignores `mock` when `on_error = "stop"`.
+  no longer ignores `mock` when `on_error = "stop"`
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#888](https://github.com/r-lib/httr2/issues/888)).
 - [`req_url_query()`](https://httr2.r-lib.org/dev/reference/req_url.md)
   and
   [`url_modify_query()`](https://httr2.r-lib.org/dev/reference/url_modify.md)
   now preserve existing query values, including unescaped values
   supplied with [`I()`](https://rdrr.io/r/base/AsIs.html), when
   modifying other parameters
-  ([\#837](https://github.com/r-lib/httr2/issues/837)). They also no
+  ([@Sinkleberg](https://github.com/Sinkleberg),
+  [\#837](https://github.com/r-lib/httr2/issues/837)). They also no
   longer round numeric query parameters to 7 significant digits (now up
   to 15), and format each value of a multi-value parameter individually
-  so `c(1.5, 2)` becomes `1.5,2` rather than `1.5,2.0`.
+  so `c(1.5, 2)` becomes `1.5,2` rather than `1.5,2.0`
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#880](https://github.com/r-lib/httr2/issues/880)).
 - [`resp_body_multipart()`](https://httr2.r-lib.org/dev/reference/resp_body_raw.md)
   parses a multipart response body (e.g. `multipart/byteranges`) into a
   list of responses, one per part ([@LTLA](https://github.com/LTLA),
@@ -190,9 +201,13 @@
   wildcard subtypes in `valid_types`, e.g. `"multipart/*"`
   ([\#903](https://github.com/r-lib/httr2/issues/903)).
 - [`resp_check_status()`](https://httr2.r-lib.org/dev/reference/resp_status.md)
-  once again includes `info` in the error message.
+  once again includes `info` in the error message
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#877](https://github.com/r-lib/httr2/issues/877)).
 - [`resp_raw()`](https://httr2.r-lib.org/dev/reference/resp_raw.md) no
-  longer errors on responses without a body.
+  longer errors on responses without a body
+  ([@m-muecke](https://github.com/m-muecke),
+  [\#882](https://github.com/r-lib/httr2/issues/882)).
 - [`resp_stream_aws()`](https://httr2.r-lib.org/dev/reference/resp_stream_raw.md)
   now errors on invalid event streams instead of hanging in an infinite
   loop, and verifies the prelude and message CRCs of each event,

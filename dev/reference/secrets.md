@@ -199,7 +199,7 @@ Sys.setenv("MY_KEY" = key)
 
 x <- secret_encrypt("This is a secret", "MY_KEY")
 x
-#> [1] "4bUrsgI2xhpVi2eM7xzB1u6M5JbKtGMGAJCLspTltC4"
+#> [1] "g1gMP55W_4xEDIDdv3jVctrGPXkk5y8y2KvIz3rg3bo"
 secret_decrypt(x, "MY_KEY")
 #> [1] "This is a secret"
 ```

@@ -44,17 +44,6 @@ resp <- req |>
 
 # The result comes back as JSON
 resp |> resp_body_json() |> str()
-#> List of 6
-#>  $ status: chr "OK"
-#>  $ code  : int 200
-#>  $ locale: chr "en_US"
-#>  $ seed  : NULL
-#>  $ total : int 1
-#>  $ data  :List of 1
-#>   ..$ :List of 3
-#>   .. ..$ title      : chr "Natus natus voluptas optio."
-#>   .. ..$ description: chr "Impedit eos dolorem in sint dolor possimus provident ullam. Numquam distinctio possimus rerum voluptates. Qui q"| __truncated__
-#>   .. ..$ url        : chr "https://picsum.photos/380/480"
 ```
 
 ### Errors
@@ -69,8 +58,6 @@ get an error that prevents you from further inspecting the body:
 req |>
   req_url_path_append("invalid") |>
   req_perform()
-#> Error in `req_perform()`:
-#> ! HTTP 400 Bad Request.
 ```
 
 However, you can access the last response (successful or not) with
@@ -80,8 +67,6 @@ However, you can access the last response (successful or not) with
 
 resp <- last_response()
 resp |> resp_body_json()
-#> $message
-#> [1] "Resource invalid not supported in version v1"
 ```
 
 It doesn’t look like there’s anything useful there. Sometimes useful
@@ -90,17 +75,6 @@ info is returned in the headers, so let’s check:
 ``` r
 
 resp |> resp_headers()
-#> <httr2_headers>
-#> Server: nginx
-#> Content-Type: application/json
-#> Transfer-Encoding: chunked
-#> Connection: keep-alive
-#> X-Powered-By: PHP/8.3.8
-#> Cache-Control: no-cache, private
-#> Date: Mon, 07 Dec 2026 14:55:58 GMT
-#> X-RateLimit-Limit: 60
-#> X-RateLimit-Remaining: 56
-#> Access-Control-Allow-Origin: *
 ```
 
 It doesn’t look like we’re getting any more useful information, so we
@@ -123,11 +97,6 @@ function:
 req |>
   req_user_agent("my_package_name (http://my.package.web.site)") |>
   req_dry_run()
-#> GET /api/v1 HTTP/1.1
-#> accept: */*
-#> accept-encoding: deflate, gzip, br, zstd
-#> host: fakerapi.it
-#> user-agent: my_package_name (http://my.package.web.site)
 ```
 
 ### Core request function
@@ -171,17 +140,6 @@ faker <- function(resource, ..., quantity = 1, locale = "en_US", seed = NULL) {
 }
 
 str(faker("images", width = 300))
-#> List of 6
-#>  $ status: chr "OK"
-#>  $ code  : int 200
-#>  $ locale: chr "en_US"
-#>  $ seed  : NULL
-#>  $ total : int 1
-#>  $ data  :List of 1
-#>   ..$ :List of 3
-#>   .. ..$ title      : chr "Corporis harum quam rerum."
-#>   .. ..$ description: chr "Occaecati dolorem molestias dolor unde non eaque itaque. Nemo excepturi velit est quisquam est. Placeat necessi"| __truncated__
-#>   .. ..$ url        : chr "https://picsum.photos/300/480"
 ```
 
 I’ve made a few important choices here:
@@ -237,34 +195,6 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
   )
 }
 str(faker_person("male"))
-#> List of 6
-#>  $ status: chr "OK"
-#>  $ code  : int 200
-#>  $ locale: chr "en_US"
-#>  $ seed  : NULL
-#>  $ total : int 1
-#>  $ data  :List of 1
-#>   ..$ :List of 10
-#>   .. ..$ id       : int 1
-#>   .. ..$ firstname: chr "Terrill"
-#>   .. ..$ lastname : chr "Krajcik"
-#>   .. ..$ email    : chr "blick.orpha@collier.com"
-#>   .. ..$ phone    : chr "+12709139470"
-#>   .. ..$ birthday : chr "1942-09-25"
-#>   .. ..$ gender   : chr "male"
-#>   .. ..$ address  :List of 10
-#>   .. .. ..$ id            : int 1
-#>   .. .. ..$ street        : chr "519 Berge Creek Apt. 771"
-#>   .. .. ..$ streetName    : chr "Olin Glen"
-#>   .. .. ..$ buildingNumber: chr "294"
-#>   .. .. ..$ city          : chr "West Thurman"
-#>   .. .. ..$ zipcode       : chr "63954"
-#>   .. .. ..$ country       : chr "Anguilla"
-#>   .. .. ..$ country_code  : chr "AI"
-#>   .. .. ..$ latitude      : num 25.8
-#>   .. .. ..$ longitude     : num -55.4
-#>   .. ..$ website  : chr "http://leuschke.com"
-#>   .. ..$ image    : chr "http://placeimg.com/640/480/people"
 ```
 
 We could make it more user friendly by checking the input types, and
@@ -311,14 +241,6 @@ faker_person <- function(gender = NULL, birthday_start = NULL, birthday_end = NU
   )
 }
 faker_person("male", quantity = 5)
-#> # A tibble: 5 × 4
-#>   firstname lastname  email                         gender
-#>   <chr>     <chr>     <chr>                         <chr> 
-#> 1 Chaz      Roob      ckuvalis@trantow.com          male  
-#> 2 Judge     Gerlach   bechtelar.rosanna@hotmail.com male  
-#> 3 Ezra      Cronin    pietro78@mosciski.com         male  
-#> 4 Haleigh   Schroeder rath.jimmie@hotmail.com       male  
-#> 5 Lindsey   Krajcik   wilfrid34@gmail.com           male
 ```
 
 The next steps would be to export and document this function; I’ll leave
