@@ -29,6 +29,10 @@
 
 ### Secrets and security
 
+- New `vignette("secrets")` explains how to manage secrets securely,
+  covering environment variables (`.Renviron` vs keyring) and how httr2
+  keeps secrets obfuscated until they’re needed
+  ([\#920](https://github.com/r-lib/httr2/issues/920)).
 - The on-disk OAuth token cache (used by
   `req_oauth_*(cache_disk = TRUE)`) now creates its directories with
   mode `700` and token files with mode `600` so that cached tokens are

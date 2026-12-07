@@ -68,7 +68,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="secrets-and-security-development-version">Secrets and security<a class="anchor" aria-label="anchor" href="#secrets-and-security-development-version"></a></h3>
-<ul><li>The on-disk OAuth token cache (used by <code>req_oauth_*(cache_disk = TRUE)</code>) now creates its directories with mode <code>700</code> and token files with mode <code>600</code> so that cached tokens are not readable by other users on the same machine.</li>
+<ul><li>New <code>vignette("secrets")</code> explains how to manage secrets securely, covering environment variables (<code>.Renviron</code> vs keyring) and how httr2 keeps secrets obfuscated until they’re needed (<a href="https://github.com/r-lib/httr2/issues/920" class="external-link">#920</a>).</li>
+<li>The on-disk OAuth token cache (used by <code>req_oauth_*(cache_disk = TRUE)</code>) now creates its directories with mode <code>700</code> and token files with mode <code>600</code> so that cached tokens are not readable by other users on the same machine.</li>
 <li>OAuth token cache keys now include the flow parameters that affect the resulting token (e.g. <code>scope</code> and, for <code><a href="../reference/req_oauth_token_exchange.html">req_oauth_token_exchange()</a></code>, the subject token and other exchange parameters), so a token cached for one set of parameters is no longer reused for another (<a href="https://github.com/r-lib/httr2/issues/906" class="external-link">#906</a>).</li>
 <li>Requests saved to disk and reloaded now error when performed if a <code><a href="../reference/secret_value.html">secret_value()</a></code> header was dropped, instead of silently sending the request without the header; <code>req_get_headers(req, "reveal")</code> also errors for dropped values instead of silently omitting them.</li>
 <li>

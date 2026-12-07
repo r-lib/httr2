@@ -34,7 +34,7 @@ req <- request(example_url())
 resp <- req_perform(req)
 resp_timing(resp)
 #>      redirect    namelookup       connect   pretransfer starttransfer 
-#>      0.000000      0.000000      0.000000      0.000113      0.003095 
+#>      0.000000      0.000000      0.000000      0.000073      0.002137 
 #>         total 
-#>      0.003227 
+#>      0.002259 
 ```

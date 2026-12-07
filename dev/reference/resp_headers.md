@@ -54,36 +54,36 @@ resp |> resp_headers()
 #> <httr2_headers>
 #> server: GitHub.com
 #> content-type: text/html; charset=utf-8
-#> last-modified: Fri, 04 Dec 2026 20:30:12 GMT
+#> last-modified: Mon, 07 Dec 2026 14:19:14 GMT
 #> access-control-allow-origin: *
-#> etag: W/"6b1322d4-4c24"
-#> expires: Mon, 07 Dec 2026 14:13:35 GMT
+#> etag: W/"6b16c062-4c24"
+#> expires: Mon, 07 Dec 2026 15:05:33 GMT
 #> cache-control: max-age=600
 #> content-encoding: gzip
-#> x-proxy-cache: HIT
-#> x-github-request-id: DFF2:495D2:505FB9D:5817DFF:6B16BD84
-#> x-github-edge-region: iad
+#> x-proxy-cache: MISS
+#> x-github-request-id: CECE:188CEA:17D5:19E1:6B16C8E5
+#> x-github-edge-region: westus3
 #> accept-ranges: bytes
-#> date: Mon, 07 Dec 2026 14:18:10 GMT
+#> date: Mon, 07 Dec 2026 14:55:47 GMT
 #> via: 1.1 varnish
-#> age: 20
-#> x-served-by: cache-chi-kmdw8640084-CHI
+#> age: 13
+#> x-served-by: cache-hhr-khhr2060050-HHR
 #> x-cache: HIT
 #> x-cache-hits: 4
-#> x-timer: S1796653090.479811,VS0,VE0
+#> x-timer: S1796655347.059790,VS0,VE0
 #> vary: Accept-Encoding
-#> x-fastly-request-id: 1eb711bbc4e2c865b79fcab58b6c8d4007162dea
+#> x-fastly-request-id: c7576794e3513e94c9cfe3f8a531930b37036571
 #> content-length: 4860
 resp |> resp_headers("x-")
 #> <httr2_headers>
-#> x-proxy-cache: HIT
-#> x-github-request-id: DFF2:495D2:505FB9D:5817DFF:6B16BD84
-#> x-github-edge-region: iad
-#> x-served-by: cache-chi-kmdw8640084-CHI
+#> x-proxy-cache: MISS
+#> x-github-request-id: CECE:188CEA:17D5:19E1:6B16C8E5
+#> x-github-edge-region: westus3
+#> x-served-by: cache-hhr-khhr2060050-HHR
 #> x-cache: HIT
 #> x-cache-hits: 4
-#> x-timer: S1796653090.479811,VS0,VE0
-#> x-fastly-request-id: 1eb711bbc4e2c865b79fcab58b6c8d4007162dea
+#> x-timer: S1796655347.059790,VS0,VE0
+#> x-fastly-request-id: c7576794e3513e94c9cfe3f8a531930b37036571
 
 resp |> resp_header_exists("server")
 #> [1] TRUE

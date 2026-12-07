@@ -76,7 +76,7 @@ last_response_json()
 #> 
 #>   },
 #>   "headers": {
-#>     "Host": "127.0.0.1:35349",
+#>     "Host": "127.0.0.1:36721",
 #>     "User-Agent": "httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0",
 #>     "Accept": "*/*",
 #>     "Accept-Encoding": "deflate, gzip, br, zstd",
@@ -90,7 +90,7 @@ last_response_json()
 #>   "method": "post",
 #>   "path": "/post",
 #>   "origin": "127.0.0.1",
-#>   "url": "http://127.0.0.1:35349/post"
+#>   "url": "http://127.0.0.1:36721/post"
 #> }
 last_response_json(pretty = FALSE)
 #> {
@@ -99,7 +99,7 @@ last_response_json(pretty = FALSE)
 #>   "files": {},
 #>   "form": {},
 #>   "headers": {
-#>     "Host": "127.0.0.1:35349",
+#>     "Host": "127.0.0.1:36721",
 #>     "User-Agent": "httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0",
 #>     "Accept": "*/*",
 #>     "Accept-Encoding": "deflate, gzip, br, zstd",
@@ -113,6 +113,6 @@ last_response_json(pretty = FALSE)
 #>   "method": "post",
 #>   "path": "/post",
 #>   "origin": "127.0.0.1",
-#>   "url": "http://127.0.0.1:35349/post"
+#>   "url": "http://127.0.0.1:36721/post"
 #> }
 ```
