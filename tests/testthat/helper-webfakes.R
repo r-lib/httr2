@@ -47,6 +47,12 @@ stream_app_request <- function(path) {
       res$send_chunk("This is a ")
       sync(res$send_chunk("complete sentence.\n"))
     })
+    app$get("/truncated", function(req, res) {
+      sync <- req$app$locals$sync_rep("truncated")
+      res$set_header("Content-Length", 100)$set_type("text/plain")
+      res$write("short")
+      sync(res$send(""))
+    })
 
     stream_app$server <- webfakes::local_app_process(
       app,

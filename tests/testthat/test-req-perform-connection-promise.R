@@ -260,22 +260,29 @@ test_that("curl errors reject", {
 })
 
 test_that("failures after resolving are surfaced when reading", {
-  req <- local_app_request(function(req, res) {
-    res$set_header("Content-Length", 100)$set_type("text/plain")
-    res$send("short")
-  })
-
-  resp <- extract_promise(req_perform_connection_promise(req))
+  # Hold the connection open until the promise has resolved, since curl can
+  # otherwise see the truncated body before the headers are returned.
+  sync <- sync_req("truncated")
+  resp <- extract_promise(
+    req_perform_connection_promise(stream_app_request("/truncated"))
+  )
   withr::defer(close(resp))
 
   out <- raw()
+  while (length(out) < 5) {
+    out <- c(out, resp_stream_raw(resp))
+  }
+  expect_equal(rawToChar(out), "short")
+
   expect_error(
-    while (!resp_stream_is_complete(resp)) {
-      out <- c(out, resp_stream_raw(resp))
+    {
+      sync(resp)
+      while (!resp_stream_is_complete(resp)) {
+        resp_stream_raw(resp)
+      }
     },
     class = "curl_error_partial_file"
   )
-  expect_equal(rawToChar(out), "short")
 })
 
 test_that("close() closes the streaming body", {
