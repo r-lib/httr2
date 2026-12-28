@@ -99,7 +99,7 @@ resp_body_string <- function(resp, encoding = NULL) {
 #'   `FALSE` to suppress the automated check.
 #' @param simplifyVector Should JSON arrays containing only primitives (i.e.
 #'   booleans, numbers, and strings) be caused to atomic vectors?
-#' @param ... Other arguments passed on to [jsonlite::fromJSON()] and
+#' @param ... Other arguments passed on to [jsonlite::parse_json()] and
 #'   [xml2::read_xml()] respectively.
 #' @rdname resp_body_raw
 #' @export
@@ -125,7 +125,7 @@ resp_body_json <- function(
   )
 
   text <- resp_body_string(resp, "UTF-8")
-  resp$cache[[key]] <- jsonlite::fromJSON(
+  resp$cache[[key]] <- jsonlite::parse_json(
     text,
     simplifyVector = simplifyVector,
     ...

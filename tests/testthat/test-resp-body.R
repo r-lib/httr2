@@ -43,6 +43,14 @@ test_that("can retrieve parsed body when saved to a file", {
   expect_s3_class(resp_body_xml(resp), "xml_document")
 })
 
+test_that("resp_body_json() doesn't read files", {
+  withr::local_dir(withr::local_tempdir())
+  writeLines('{"x": 1}', "test.json")
+
+  resp <- response(body = charToRaw("test.json"))
+  expect_snapshot(resp_body_json(resp, check_type = FALSE), error = TRUE)
+})
+
 test_that("resp_body_json stores parsed result", {
   resp <- request_test("/json") |> req_perform()
   json1 <- resp_body_json(resp)

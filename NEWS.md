@@ -22,6 +22,7 @@
 * `req_dry_run()` now redacts secrets in the request body, matching its treatment of secret headers, and once again redacts credentials added by `req_oauth_*()` and `req_auth_aws_v4()` (#917).
 * `req_url_query()`, `url_modify_query()`, and `req_cookies_set()` now error for `obfuscated()` values, which previously sent the ciphertext (#909).
 * `req_verbose()` gains a `secrets` argument (like `req_dry_run()`); by default, secret values in the request body are replaced with `<REDACTED>` (matched in their raw, URL-encoded, and JSON-escaped forms), so `req_perform(verbosity = 2)` and `verbosity = 3` no longer print body secrets in plaintext. Use `secrets = "reveal"` to display the actual values. `redact_headers` is deprecated in favour of `secrets`.
+* `resp_body_json()` no longer reads a local file or URL if that's what the body contains (@JamesHWade, #936).
 * `secret_decrypt()` and `secret_read_rds()` now throw an informative error when decryption fails, which usually means you've used the wrong key (#238).
 * `secret_decrypt_file()` now makes the decrypted file read-only, as intended (@m-muecke, #879).
 * New `secret_value()` and `secret_envvar()` create secrets: credentials that httr2 resolves only when the request is performed and redacts everywhere it displays them (#917). Secrets (including `obfuscated()` values and zero-argument functions) now work in `req_headers()`, `req_auth_basic()`, `req_auth_bearer_token()`, `req_auth_aws_v4()`, `oauth_client()`, and bodies; an `obfuscated()` header value is no longer sent as ciphertext.
