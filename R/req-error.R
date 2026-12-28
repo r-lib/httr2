@@ -98,14 +98,17 @@ error_is_error <- function(req, resp) {
   req_policy_call(req, "error_is_error", list(resp), default = resp_is_error)
 }
 
-error_body <- function(req, resp, call = caller_env()) {
+error_body <- function(req, resp) {
   try_fetch(
-    req_policy_call(req, "error_body", list(resp), default = NULL),
+    list(
+      message = req_policy_call(req, "error_body", list(resp), default = NULL)
+    ),
     error = function(cnd) {
-      cli::cli_abort(
-        "Failed to parse error body with method defined in {.fn req_error}.",
-        parent = cnd,
-        call = call
+      list(
+        message = cli::format_inline(
+          "Failed to parse error body with method defined in {.fn req_error}."
+        ),
+        parent = cnd
       )
     }
   )

@@ -32,6 +32,7 @@
 * `req_cache()` no longer returns status 304 for revalidated responses, and now respects `Cache-Control: no-store` when it isn't the first directive (@m-muecke, #874).
 * `req_dry_run()` now shows the URL's query string in the printed request line and returns it in the `query` element of its result; previously both omitted it (@wikisqueaks, #868).
 * `req_error()` and `req_retry()` now name the callback in arity errors (@m-muecke, #881).
+* `req_error()` no longer hides the HTTP error when `body` fails; the failure is now the parent of the HTTP error (@JamesHWade, #935).
 * `req_perform_connection()` now returns as soon as the response headers have been received, rather than waiting for the first bytes of the body (#918).
 * `req_perform_promise()` now observes the request timeout while waiting for a response on an idle socket (@JamesHWade, #923), starts new requests promptly when another request in the same pool is waiting for a response (including requests submitted from a curl completion callback), resumes polling a pool whose event loop was destroyed (#924), and fails with an informative error if background polling stops after an unexpected error, instead of leaving pending promises to hang silently.
 * `req_perform_sequential()` no longer ignores `mock` when `on_error = "stop"` (@m-muecke, #888).

@@ -169,10 +169,10 @@ resp_failure_cnd <- function(
   desc <- resp_status_desc(resp)
   message <- paste0("HTTP ", status, if (!is.na(desc)) paste0(" ", desc), ".")
 
-  body <- error_body(req, resp, error_call)
+  body <- error_body(req, resp)
 
   catch_cnd(abort(
-    c(message, resp_auth_message(resp), i = body, i = info),
+    c(message, resp_auth_message(resp), i = body$message, i = info),
     status = status,
     resp = resp,
     request = req,
@@ -183,6 +183,7 @@ resp_failure_cnd <- function(
       "rlang_error"
     ),
     use_cli_format = TRUE,
+    parent = body$parent,
     call = error_call
   ))
 }
