@@ -14,6 +14,16 @@
       Error in `resp_body_raw()`:
       ! Can't retrieve empty body.
 
+# resp_body_json() doesn't read files
+
+    Code
+      resp_body_json(resp, check_type = FALSE)
+    Condition
+      Error:
+      ! lexical error: invalid string in json text.
+                                             test.json
+                           (right here) ------^
+
 # check argument types before caching
 
     Code
