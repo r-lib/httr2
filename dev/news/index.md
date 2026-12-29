@@ -96,6 +96,10 @@
   print body secrets in plaintext. Use `secrets = "reveal"` to display
   the actual values. `redact_headers` is deprecated in favour of
   `secrets`.
+- [`resp_body_json()`](https://httr2.r-lib.org/dev/reference/resp_body_raw.md)
+  no longer reads a local file or URL if that’s what the body contains
+  ([@JamesHWade](https://github.com/JamesHWade),
+  [\#936](https://github.com/r-lib/httr2/issues/936)).
 - [`secret_decrypt()`](https://httr2.r-lib.org/dev/reference/secrets.md)
   and
   [`secret_read_rds()`](https://httr2.r-lib.org/dev/reference/secrets.md)

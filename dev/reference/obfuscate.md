@@ -57,11 +57,11 @@ secrets.
 
 ``` r
 obfuscate("good morning")
-#> obfuscated("rKQwctniQ2g4WxKvtg3rQj4pqwVhQ3dta0o5Tg")
+#> obfuscated("A_1QZu8okddH1Ilmp99QPEHGB7UKRFTO-atUOQ")
 
 # Every time you obfuscate you'll get a different value because it
 # includes 16 bytes of random data which protects against certain types of
 # brute force attack
 obfuscate("good morning")
-#> obfuscated("PrIY81Avfnu-sqIXS_4DG4jTeHZFJYCbTbm4MQ")
+#> obfuscated("Pcm5cEMLb5ezBJKZRutXvyUpydg1dHHSbAp1vg")
 ```

@@ -59,33 +59,32 @@ fun <- function() {
 with_verbosity(fun())
 #> -> GET / HTTP/2
 #> -> Host: httr2.r-lib.org
-#> -> User-Agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
+#> -> User-Agent: httr2/1.3.0.9000 r-curl/8.3.0 libcurl/8.18.0
 #> -> Accept: */*
 #> -> Accept-Encoding: deflate, gzip, br, zstd
 #> -> 
 #> <- HTTP/2 200 
 #> <- server: GitHub.com
 #> <- content-type: text/html; charset=utf-8
-#> <- x-origin-cache: HIT
-#> <- last-modified: Mon, 07 Dec 2026 14:56:37 GMT
+#> <- last-modified: Mon, 07 Dec 2026 21:46:56 GMT
 #> <- access-control-allow-origin: *
-#> <- etag: W/"6b16c925-4c24"
-#> <- expires: Mon, 07 Dec 2026 21:55:22 GMT
+#> <- etag: W/"6b172950-4c24"
+#> <- expires: Tue, 29 Dec 2026 02:32:42 GMT
 #> <- cache-control: max-age=600
 #> <- content-encoding: gzip
-#> <- x-proxy-cache: HIT
-#> <- x-github-request-id: 136A:8B511:31EF9:38A75:6B1728FF
-#> <- x-github-edge-region: westus3
+#> <- x-proxy-cache: MISS
+#> <- x-github-request-id: 7922:33756:1371598:15FF852:6B331972
+#> <- x-github-edge-region: iad
 #> <- accept-ranges: bytes
-#> <- date: Mon, 07 Dec 2026 21:46:00 GMT
+#> <- date: Tue, 29 Dec 2026 14:13:56 GMT
 #> <- via: 1.1 varnish
-#> <- age: 23
-#> <- x-served-by: cache-pao-kpao1770061-PAO
+#> <- age: 16
+#> <- x-served-by: cache-dfw-kdfw8210034-DFW
 #> <- x-cache: HIT
 #> <- x-cache-hits: 5
-#> <- x-timer: S1796679960.350426,VS0,VE1
+#> <- x-timer: S1798553637.595031,VS0,VE0
 #> <- vary: Accept-Encoding
-#> <- x-fastly-request-id: 32d64051cfdf088dae428481e14fbea7076105bf
+#> <- x-fastly-request-id: 2b8436c1c66c60195c061ab1acb6729d40f42789
 #> <- content-length: 4860
 #> <- 
 #> <httr2_response>

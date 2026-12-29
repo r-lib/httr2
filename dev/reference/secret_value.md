@@ -79,7 +79,7 @@ request("http://example.com") |>
 #> accept-encoding: deflate, gzip, br, zstd
 #> authorization: <REDACTED>
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.3.0 libcurl/8.18.0
 #> 
 
 Sys.unsetenv("HTTR2_EXAMPLE_TOKEN")

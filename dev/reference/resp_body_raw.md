@@ -75,7 +75,7 @@ resp_body_multipart(resp, check_type = TRUE)
 - ...:
 
   Other arguments passed on to
-  [`jsonlite::fromJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html)
+  [`jsonlite::parse_json()`](https://rdrr.io/pkg/jsonlite/man/read_json.html)
   and [`xml2::read_xml()`](http://xml2.r-lib.org/reference/read_xml.md)
   respectively.
 

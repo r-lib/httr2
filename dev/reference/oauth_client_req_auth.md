@@ -100,7 +100,7 @@ req_dry_run(oauth_client_req_auth(req, client1))
 #> content-length: 35
 #> content-type: application/x-www-form-urlencoded
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.3.0 libcurl/8.18.0
 #> 
 #> client_id=12345&client_secret=56789
 
@@ -118,7 +118,7 @@ req_dry_run(oauth_client_req_auth(req, client2))
 #> accept-encoding: deflate, gzip, br, zstd
 #> authorization: <REDACTED>
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.3.0 libcurl/8.18.0
 #> 
 
 client3 <- oauth_client(
@@ -137,7 +137,7 @@ req_dry_run(oauth_client_req_auth(req, client3))
 #> content-length: 623
 #> content-type: application/x-www-form-urlencoded
 #> host: example.com
-#> user-agent: httr2/1.3.0.9000 r-curl/8.2.0 libcurl/8.18.0
+#> user-agent: httr2/1.3.0.9000 r-curl/8.3.0 libcurl/8.18.0
 #> 
-#> client_assertion=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJleHAiOjE3OTY2ODAyMzgsIm5iZiI6MTc5NjY3OTkzOCwiaWF0IjoxNzk2Njc5OTM4LCJqdGkiOiJyZ2pySEpPVHNBOTRWUVdMZGsxdmhueGgyaV9yTksxT0ZCX1FYYVFpT1V3In0.S0a0VLXRMBkFDi57k7lHeeJmVrjn10nxeyAPHSTZ3dwSEaU2pUHZgSa5clQECdn7uKalD6YcdkI8kPd_uRhaQuaDdYgAmC5t7DsnEKJ7EcgxNjNXjlh6YdJonoCMfyqRDOLHkV_wiQETJ_lo9TvEaC9znNlZ4crZjrsawaQQC8GW4fL83U8BT8IJSjEbSWTrvT2D4DuifisQfrDB4u2Iqtgz25YNQHTDCXrmU_r0tH7dATNoWytVzuRTu3gOQa0QYbvXQrZDOnBd0OF-zTumyo3pmiglHEx-KYziNGjND99qSEbK_QghO39UAGp4zdwrmt6V_wnGxbMXMxlgAu2KEA&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+#> client_assertion=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJleHAiOjE3OTg1NTM5MjEsIm5iZiI6MTc5ODU1MzYyMSwiaWF0IjoxNzk4NTUzNjIxLCJqdGkiOiJmR2VzbENuazB4MEIxTlRETzlna3dwQWg4UTlKQUZuRGtCb0U5eFBUZHZrIn0.pj1TUBhq6BFtvU5uym_KxWv4wa3jStn3R2zwd8D_nmmWOvpSUDe_4vLw7OsnKfLY0H19vGuImHxl6S9IEItof4XGgCs7xlZtjvPKoCgnFZG1yKQnSAca4uUsfisRxtTZIUWOXmLM4jQJGkh1tbqDKYWuSXiMpgI4ug0pHEGHXN2mgv-kxnVnk8IluJ29xEUi3esN9ON9hLiXW1Vv7gSdStqEgYWRGkWiukmXo8ynpZtoDbShIHps0ZheXcRK7boXC-WpKFafYiod_pB3rH17t3o-VGCOpjuHGem-oIoC7Z_4ChoJSXLqrqCZ79Po2i5M5qZhkfI0bHSK1y6qr_0__g&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
 ```
