@@ -79,7 +79,7 @@ Instead use package that uses these functions under the hood, like
 <dd><p>A function, a list, or <code>NULL</code>.</p><ul><li><p><code>NULL</code> disables mocking and returns httr2 to regular operation.</p></li>
 <li><p>A list of responses will be returned in sequence. After all responses
 have been used up, will return 503 server errors.</p></li>
-<li><p>For maximum flexibility, you can supply a function that that takes a
+<li><p>For maximum flexibility, you can supply a function that takes a
 single argument, <code>req</code>, and returns either <code>NULL</code> (if it doesn't want to
 handle the request) or a <a href="response.html">response</a> (if it does).</p></li>
 </ul></dd>

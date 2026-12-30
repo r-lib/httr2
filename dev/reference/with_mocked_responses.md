@@ -25,7 +25,7 @@ local_mocked_responses(mock, env = caller_env())
   - A list of responses will be returned in sequence. After all
     responses have been used up, will return 503 server errors.
 
-  - For maximum flexibility, you can supply a function that that takes a
+  - For maximum flexibility, you can supply a function that takes a
     single argument, `req`, and returns either `NULL` (if it doesn't
     want to handle the request) or a
     [response](https://httr2.r-lib.org/dev/reference/response.md) (if it
