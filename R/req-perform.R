@@ -169,10 +169,18 @@ resp_failure_cnd <- function(
   desc <- resp_status_desc(resp)
   message <- paste0("HTTP ", status, if (!is.na(desc)) paste0(" ", desc), ".")
 
-  body <- error_body(req, resp)
+  body <- try_fetch(error_body(req, resp), error = cnd_entrace)
+  if (is_error(body)) {
+    parent <- body
+    body <- cli::format_inline(
+      "Failed to parse error body with method defined in {.fn req_error}."
+    )
+  } else {
+    parent <- NULL
+  }
 
   catch_cnd(abort(
-    c(message, resp_auth_message(resp), i = body$message, i = info),
+    c(message, resp_auth_message(resp), i = body, i = info),
     status = status,
     resp = resp,
     request = req,
@@ -183,7 +191,7 @@ resp_failure_cnd <- function(
       "rlang_error"
     ),
     use_cli_format = TRUE,
-    parent = body$parent,
+    parent = parent,
     call = error_call
   ))
 }

@@ -99,19 +99,7 @@ error_is_error <- function(req, resp) {
 }
 
 error_body <- function(req, resp) {
-  try_fetch(
-    list(
-      message = req_policy_call(req, "error_body", list(resp), default = NULL)
-    ),
-    error = function(cnd) {
-      list(
-        message = cli::format_inline(
-          "Failed to parse error body with method defined in {.fn req_error}."
-        ),
-        parent = cnd
-      )
-    }
-  )
+  req_policy_call(req, "error_body", list(resp), default = NULL)
 }
 
 capture_curl_error <- function(code, call = caller_env()) {

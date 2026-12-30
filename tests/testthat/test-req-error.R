@@ -10,10 +10,10 @@ test_that("can customise what statuses are errors", {
 
 test_that("can customise error info", {
   req <- request_test("/404")
-  expect_equal(error_body(req, response(404)), list(message = NULL))
+  expect_equal(error_body(req, response(404)), NULL)
 
   req <- req |> req_error(body = \(resp) "Hi!")
-  expect_equal(error_body(req, response(404)), list(message = "Hi!"))
+  expect_equal(error_body(req, response(404)), "Hi!")
 
   expect_snapshot(req_perform(req), error = TRUE)
 })
@@ -33,8 +33,10 @@ test_that("long custom body is wrapped", {
 })
 
 test_that("failing callback still generates useful body", {
-  req <- request_test("/404") |> req_error(body = \(resp) abort("Error!"))
-  expect_error(req_perform(req), class = "httr2_http_404")
+  req <- request_test("/404") |> req_error(body = \(resp) stop("Error!"))
+  cnd <- expect_error(req_perform(req), class = "httr2_http_404")
+  expect_equal(conditionMessage(cnd$parent), "Error!")
+  expect_s3_class(cnd$parent$trace, "rlang_trace")
 
   out <- expect_snapshot(error = TRUE, {
     req <- request_test("/status/404")
