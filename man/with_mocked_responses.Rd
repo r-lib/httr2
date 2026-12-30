@@ -15,7 +15,7 @@ local_mocked_responses(mock, env = caller_env())
 \item \code{NULL} disables mocking and returns httr2 to regular operation.
 \item A list of responses will be returned in sequence. After all responses
 have been used up, will return 503 server errors.
-\item For maximum flexibility, you can supply a function that that takes a
+\item For maximum flexibility, you can supply a function that takes a
 single argument, \code{req}, and returns either \code{NULL} (if it doesn't want to
 handle the request) or a \link{response} (if it does).
 }}
