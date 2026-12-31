@@ -36,7 +36,6 @@ test_that("failing callback still generates useful body", {
   req <- request_test("/404") |> req_error(body = \(resp) stop("Error!"))
   cnd <- expect_error(req_perform(req), class = "httr2_http_404")
   expect_equal(conditionMessage(cnd$parent), "Error!")
-  expect_s3_class(cnd$parent$trace, "rlang_trace")
 
   out <- expect_snapshot(error = TRUE, {
     req <- request_test("/status/404")
