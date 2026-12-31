@@ -33,8 +33,9 @@ test_that("long custom body is wrapped", {
 })
 
 test_that("failing callback still generates useful body", {
-  req <- request_test() |> req_error(body = \(resp) abort("This is an error!"))
-  expect_snapshot_error(error_body(req, response(404)))
+  req <- request_test("/404") |> req_error(body = \(resp) stop("Error!"))
+  cnd <- expect_error(req_perform(req), class = "httr2_http_404")
+  expect_equal(conditionMessage(cnd$parent), "Error!")
 
   out <- expect_snapshot(error = TRUE, {
     req <- request_test("/status/404")

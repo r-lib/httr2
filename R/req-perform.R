@@ -165,13 +165,42 @@ resp_failure_cnd <- function(
   info = NULL,
   error_call = caller_env()
 ) {
+  catch_cnd(
+    {
+      body <- withCallingHandlers(
+        error_body(req, resp),
+        error = function(cnd) {
+          abort_http(
+            req,
+            resp,
+            body = cli::format_inline(
+              "Failed to parse error body with method defined in {.fn req_error}."
+            ),
+            info = info,
+            parent = cnd,
+            error_call = error_call
+          )
+        }
+      )
+      abort_http(req, resp, body = body, info = info, error_call = error_call)
+    },
+    classes = "httr2_http"
+  )
+}
+
+abort_http <- function(
+  req,
+  resp,
+  body = NULL,
+  info = NULL,
+  parent = NULL,
+  error_call = caller_env()
+) {
   status <- resp_status(resp)
   desc <- resp_status_desc(resp)
   message <- paste0("HTTP ", status, if (!is.na(desc)) paste0(" ", desc), ".")
 
-  body <- error_body(req, resp, error_call)
-
-  catch_cnd(abort(
+  abort(
     c(message, resp_auth_message(resp), i = body, i = info),
     status = status,
     resp = resp,
@@ -183,8 +212,9 @@ resp_failure_cnd <- function(
       "rlang_error"
     ),
     use_cli_format = TRUE,
+    parent = parent,
     call = error_call
-  ))
+  )
 }
 
 req_perform1 <- function(
